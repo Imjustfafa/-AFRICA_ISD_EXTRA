@@ -1,11 +1,13 @@
 # backend/app/main.py
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
+from backend.app.models import Utilisateur
+from backend.app.auth import router as auth_router, require_role
+from backend.app.auth_utils import verify_password, create_access_token
 # Imports relatifs (important quand on lance depuis la racine avec backend.app.main)
 from .database import SessionLocal, engine
 from . import models, crud
-from .auth import verify_password, create_access_token
+from backend.app.auth import router as auth_router
 from .schema import (
     UtilisateurCreate,
     UtilisateurOut,
@@ -84,3 +86,21 @@ def create_tache(tache_in: TacheCreate, db: Session = Depends(get_db)):
 @app.get("/taches", response_model=list[TacheOut])
 def get_taches(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud.list_taches(db, skip, limit)
+
+
+# backend/app/main.py
+from backend.app.auth import router as auth_router
+
+app = FastAPI(title="Africa ISD Extra")
+
+# Inclure les routes d'authentification
+app.include_router(auth_router)
+
+@app.get("/")
+def root():
+    return {"message": "API Extra Africa opérationnelle"}
+
+
+@app.get("/admin/dashboard")
+def admin_dashboard(user: Utilisateur = Depends(require_role("Admin"))):
+    return {"message": "Bienvenue sur le tableau de bord admin"}

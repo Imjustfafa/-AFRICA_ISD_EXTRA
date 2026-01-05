@@ -4,6 +4,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, relationship
 from sqlalchemy import create_engine
 from datetime import datetime
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
+from datetime import datetime
 
 Base = declarative_base()
 
@@ -273,10 +276,23 @@ class HistoriqueScheduler(Base):
 # ============================
 
 if __name__ == "__main__":
-    from backend.app.models import Base, engine
+    Base.metadata.create_all(engine)
+    print("Tables recréées avec succès !")
+    
+# models.py (ajout)
 
-Base.metadata.create_all(engine)
-print("Tables recréées avec succès !")
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("utilisateurs.id"), nullable=False, index=True)
+    token = Column(String, unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    revoked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("Utilisateur", backref="refresh_tokens")
+
 
 
 

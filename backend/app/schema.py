@@ -1,13 +1,21 @@
-# schemas.py
-from typing import Optional, Any, List
+from typing import Optional, Any
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
 
-# --- Utilisateur
+# =========================
+# AUTHENTIFICATION
+# =========================
+
 class UtilisateurCreate(BaseModel):
     nom: str
     email: EmailStr
     mot_de_passe: str
+
+
+class UtilisateurLogin(BaseModel):
+    email: EmailStr
+    mot_de_passe: str
+
 
 class UtilisateurOut(BaseModel):
     id: int
@@ -18,20 +26,49 @@ class UtilisateurOut(BaseModel):
     created_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True  # SQLAlchemy -> Pydantic
 
-# --- Auth
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
-# --- Source
+
+# =========================
+# ROLES
+# =========================
+
+class RoleOut(BaseModel):
+    id: int
+    nom: str
+
+    class Config:
+        from_attributes = True
+
+
+class UserOut(BaseModel):
+    id: int
+    nom: str
+    email: EmailStr
+    actif: Optional[bool] = None
+    verifie: Optional[bool] = None
+    role: Optional[RoleOut] = None
+
+    class Config:
+        from_attributes = True
+
+
+# =========================
+# SOURCES
+# =========================
+
 class SourceCreate(BaseModel):
     nom: str
     type: str
     base_url: Optional[str] = None
     config: Optional[Any] = None
-    actif: Optional[bool] = True
+    actif: bool = True
+
 
 class SourceOut(BaseModel):
     id: int
@@ -43,14 +80,19 @@ class SourceOut(BaseModel):
     created_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True
 
-# --- Tâche d'extraction
+
+# =========================
+# TÂCHES D'EXTRACTION
+# =========================
+
 class TacheCreate(BaseModel):
     source_id: int
     nom: str
     params: Optional[Any] = None
     planification: Optional[str] = None
+
 
 class TacheOut(BaseModel):
     id: int
@@ -62,4 +104,4 @@ class TacheOut(BaseModel):
     created_at: Optional[datetime]
 
     class Config:
-        orm_mode = True
+        from_attributes = True

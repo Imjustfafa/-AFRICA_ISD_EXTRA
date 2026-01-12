@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
-from backend.app.models import Utilisateur, Source, TacheExtraction
-from backend.app.schema import UtilisateurCreate, SourceCreate, TacheCreate
-from backend.app.auth_utils import hash_password, verify_password
+from .models import Utilisateur, Source, TacheExtraction
+from .schema import UtilisateurCreate, SourceCreate, TacheCreate
+from .auth_utils import hash_password, verify_password
 
 # --- Utilisateur
 def get_user_by_email(db: Session, email: str):

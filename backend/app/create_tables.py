@@ -1,6 +1,6 @@
 # create_tables.py
-from backend.app.models import Base
-from backend.app.database import engine
+from models import Base
+from database import engine
 
 def init_db():
     """Créer toutes les tables définies dans les modèles SQLAlchemy."""

@@ -7,8 +7,8 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
-from backend.app.database import get_db
-from backend.app.models import Utilisateur
+from .database import get_db
+from .models import Utilisateur
 
 # =========================
 # CONFIGURATION

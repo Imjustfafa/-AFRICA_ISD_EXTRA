@@ -87,3 +87,7 @@ def require_role(required_role: str):
 @router.get("/admin/dashboard")
 def admin_dashboard(current_user: Utilisateur = Depends(require_role("admin"))):
     return {"message": "Bienvenue sur le dashboard admin"}
+
+@router.get("/admin/users")
+def list_users(db: Session = Depends(get_db), current_user: Utilisateur = Depends(require_role("Admin"))):
+    return db.query(Utilisateur).all()

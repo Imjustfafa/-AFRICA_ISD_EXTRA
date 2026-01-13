@@ -1,55 +1,40 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { registerUser } from "../services/api";
+import Navbar from "../components/NavBar";
+import Footer from "../components/Footer";
 import "../App.css";
 
-export default function RegisterPage() {
-  const [nom, setNom] = useState("");
-  const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+function RegisterPage() {
+  const [form, setForm] = useState({ nom: "", email: "", mot_de_passe: "" });
 
-  const handleRegister = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post("http://127.0.0.1:8000/auth/register", {
-        nom: nom,
-        email: email,
-        mot_de_passe: motDePasse,
-      });
+      const data = await registerUser(form);
       alert("Inscription réussie !");
-      console.log(response.data);
-    } catch (error) {
-      alert("Erreur d'inscription : " + error.response.data.detail);
+    } catch (err) {
+      alert("Erreur : " + err.response.data.detail);
     }
   };
 
   return (
-    <div className="register-wrapper">
-      <form className="register-form" onSubmit={handleRegister}>
-        <h2>S'inscrire</h2>
-        <input
-          type="text"
-          placeholder="Nom"
-          value={nom}
-          onChange={(e) => setNom(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Mot de passe (min 8 caractères)"
-          value={motDePasse}
-          onChange={(e) => setMotDePasse(e.target.value)}
-          required
-          minLength={8}
-        />
-        <button type="submit" className="btn primary large">S'inscrire</button>
-      </form>
-    </div>
+    <>
+      <Navbar />
+      <div className="form-container">
+        <h2>Créer un compte</h2>
+        <form onSubmit={handleSubmit}>
+          <input type="text" placeholder="Nom" value={form.nom}
+            onChange={(e) => setForm({ ...form, nom: e.target.value })} />
+          <input type="email" placeholder="Email" value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input type="password" placeholder="Mot de passe" value={form.mot_de_passe}
+            onChange={(e) => setForm({ ...form, mot_de_passe: e.target.value })} />
+          <button type="submit">S’inscrire</button>
+        </form>
+      </div>
+      <Footer />
+    </>
   );
 }
+
+export default RegisterPage;

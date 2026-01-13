@@ -1,17 +1,16 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
-import Header from "./Header";
+import NavBar from "./NavBar";
 import Footer from "./Footer";
 import "../App.css";
 
-export default function Layout() {
+function Layout({ children }) {
   return (
-    <>
-      <Header />
-      <main className="layout-main container">
-        <Outlet />
-      </main>
+    <div className="layout">
+      <NavBar />
+      <div className="content">{children}</div>
       <Footer />
-    </>
+    </div>
   );
 }
+
+export default Layout;

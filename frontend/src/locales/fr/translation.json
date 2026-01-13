@@ -1,0 +1,23 @@
+{
+  "navbar": {
+    "home": "Accueil",
+    "login": "Se connecter",
+    "register": "Créer un compte"
+  },
+  "register": {
+    "title": "Créer un compte",
+    "name": "Nom",
+    "email": "Email",
+    "password": "Mot de passe",
+    "submit": "S’inscrire"
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Email",
+    "password": "Mot de passe",
+    "submit": "Se connecter"
+  },
+  "footer": {
+    "text": "© 2026 Groupe ISD Afrik — Tous droits réservés"
+  }
+}

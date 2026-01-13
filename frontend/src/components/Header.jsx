@@ -14,7 +14,7 @@ export default function Header() {
         <nav className="nav-links">
           <Link to="/">Accueil</Link>
           <Link to="/features">Fonctionnalités</Link>
-          <Link to="/extraction">Extraction</Link>
+          <Link to="/extraction"> Tache Extraction</Link>
           <Link to="/contact">Contact</Link>
         </nav>
 

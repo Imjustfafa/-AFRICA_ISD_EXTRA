@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
+import "../App.css";
 export default function Register() {
   const [nom, setNom] = useState("");
   const [email, setEmail] = useState("");

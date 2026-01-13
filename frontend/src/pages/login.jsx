@@ -1,48 +1,39 @@
 import React, { useState } from "react";
-import axios from "axios";
+import { loginUser } from "../services/api";
+import Navbar from "../components/NavBar";
+import Footer from "../components/Footer";
 import "../App.css";
 
-export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+function LoginPage() {
+  const [form, setForm] = useState({ username: "", password: "" });
 
-  const handleLogin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post("http://127.0.0.1:8000/auth/login", {
-        email: email,
-        mot_de_passe: motDePasse,
-      });
-      console.log("Token reçu :", response.data.access_token);
-
-      // Sauvegarde du token dans localStorage
-      localStorage.setItem("token", response.data.access_token);
+      const data = await loginUser(form);
+      localStorage.setItem("token", data.access_token);
       alert("Connexion réussie !");
-    } catch (error) {
-      alert("Erreur de connexion : " + error.response.data.detail);
+    } catch (err) {
+      alert("Erreur : " + err.response.data.detail);
     }
   };
 
   return (
-    <div className="login-wrapper">
-      <form className="login-form" onSubmit={handleLogin}>
+    <>
+      <Navbar />
+      <div className="form-container">
         <h2>Se connecter</h2>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Mot de passe"
-          value={motDePasse}
-          onChange={(e) => setMotDePasse(e.target.value)}
-          required
-        />
-        <button type="submit" className="btn primary large">Se connecter</button>
-      </form>
-    </div>
+        <form onSubmit={handleSubmit}>
+          <input type="email" placeholder="Email" value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })} />
+          <input type="password" placeholder="Mot de passe" value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <button type="submit">Connexion</button>
+        </form>
+      </div>
+      <Footer />
+    </>
   );
 }
+
+export default LoginPage;

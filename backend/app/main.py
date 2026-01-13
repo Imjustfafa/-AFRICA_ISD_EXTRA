@@ -5,7 +5,7 @@ from datetime import datetime
 
 from .database import SessionLocal, engine, get_db
 from . import models, crud, auth_utils, schema
-from .auth import router as auth_router, require_role
+from .auth import router as auth_router
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -82,15 +82,10 @@ def refresh_token(request: RefreshRequest, db: Session = Depends(get_db)):
     )
     return {"access_token": new_access_token, "token_type": "bearer"}
 
-# --- Dashboard admin
-@app.get("/admin/dashboard")
-def admin_dashboard(user: models.Utilisateur = Depends(require_role("Admin"))):
-    return {"message": "Bienvenue sur le tableau de bord admin"}
-
 # --- Route racine
 @app.get("/")
 def root():
     return {"message": "API Extra Africa opérationnelle"}
 
-# --- Routes externes
-app.include_router(auth_router, prefix="/auth", tags=["auth"])
+# --- Routes externes (auth.py)
+app.include_router(auth_router)

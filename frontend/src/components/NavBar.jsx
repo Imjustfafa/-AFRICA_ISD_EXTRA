@@ -1,15 +1,35 @@
-// ...existing code...
+// src/components/NavBar.jsx
 import React from "react";
 import { Link } from "react-router-dom";
+import logo from "../assets/image/isd_logo.png";
 import "../App.css";
 
-export default function NavBar() {
+function NavBar() {
   return (
     <nav className="navbar">
-      <Link to="/">Accueil</Link>
-      <Link to="/dashboard">Tableau de bord</Link>
-      <Link to="/login">Se connecter</Link>
-      <Link to="/register">S'inscrire</Link>
+      <div className="nav-left">
+        <img src={logo} alt="ISD Afrik" className="logo" />
+        <ul className="nav-links">
+          <li><Link to="/">Accueil</Link></li>
+          <li><Link to="/features">Fonctionnalités</Link></li>
+          <li><Link to="/tasks">Tâche</Link></li>
+          <li><Link to="/extract">Extraction</Link></li>
+          <li><Link to="/contact">Contact</Link></li>
+        </ul>
+      </div>
+
+      <div className="nav-right">
+        <ul className="nav-actions">
+          <li><Link to="/login">Se connecter</Link></li>
+          <li><Link to="/register">Créer un compte</Link></li>
+        </ul>
+        <div className="lang-switch">
+          <button>FR</button>
+          <button>EN</button>
+        </div>
+      </div>
     </nav>
   );
 }
+
+export default NavBar;

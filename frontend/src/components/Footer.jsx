@@ -1,17 +1,12 @@
 import React from "react";
 import "../App.css";
 
-export default function Footer() {
+function Footer() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-inner">
-        <div>
-          <strong>AFRICA ISD EXTRA</strong> — Plateforme d'extraction de données
-        </div>
-        <div className="footer-right">
-          <small>© {new Date().getFullYear()} — Tous droits réservés</small>
-        </div>
-      </div>
+    <footer className="footer">
+      © 2026 Groupe ISD Afrik — Tous droits réservés
     </footer>
   );
 }
+
+export default Footer;

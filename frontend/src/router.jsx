@@ -1,6 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
-import Home from "./pages/Home.jsx";
+import Footer from "./components/Footer.jsx";
+import Navbar from "./components/NavBar.jsx";
+import Header from "./components/Header.jsx";
+import front from "./pages/front.jsx";    
+import Home from "./pages/Home.jsx"; 
 import Register from "./pages/register.jsx";
 import Login from "./pages/login.jsx";
 import Dashboard from "./pages/Dashboard.jsx";

@@ -1,0 +1,79 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+*
+__pycache__/
+*.pyc
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.log
+*.sqlite3
+*.db
+.env
+.env.*
+
+# Virtual environment
+.venv/
+venv/
+pip-wheel-metadata/
+pyvenv.cfg
+
+# Alembic
+alembic.ini
+migrations/
+
+# Node / React
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+.vite/
+.vscode/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Others
+*.bak
+*.tmp
+*.orig
+cat > .gitignore << 'EOF'
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.env
+
+# Node
+node_modules/
+npm-debug.log*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+EOF
+
+git add .gitignore
+git commit -m "Ajout du fichier .gitignore"
+git push origin main

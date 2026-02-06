@@ -1,91 +1,88 @@
-from fastapi import FastAPI, Depends, HTTPException, status
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
-from datetime import datetime
+"""
+Point d'entrée principal de l'application FastAPI - ISD AFRIK EXTRA
+"""
 
-from .database import SessionLocal, engine, get_db
-from . import models, crud, auth_utils, schema
-from .auth import router as auth_router
-
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.database import engine, Base
+from fastapi import FastAPI
+from app.admin.admin_routes import router as admin_router
 
-app = FastAPI(title="Africa ISD Extra")
+app = FastAPI()
 
-# Autoriser le frontend React
+# Inclure les routes admin
+app.include_router(admin_router)
+
+
+# Importer vos modèles pour créer les tables
+from app.models import (
+    Compte,
+    UtilisateurLambda,
+    UtilisateurEntreprise,
+    UtilisateurGouvernement,
+    UtilisateurDeveloppeur,
+    UtilisateurAnalyste,
+    Admin,
+    Source,
+    TacheExtraction,
+    DonneeExtraite,
+    Rapport,
+    LogAPI,
+    Abonnement,
+)
+
+
+# Importer les routers
+
+from app.auth import router as auth_router
+# Créer l'application FastAPI
+app = FastAPI(
+    title="ISD AFRIK EXTRA - Data Platform API",
+    description="API pour la plateforme de données ISD AFRIK avec authentification multi-utilisateurs",
+    version="2.0.0"
+)
+
+# Configuration CORS pour permettre les requêtes depuis le frontend React
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # ou ["*"] pour tout autoriser
+    allow_origins=[
+        "http://localhost:3000",  # React dev server
+        "http://localhost:5173",  # Vite dev server
+        "http://localhost:8080",  # Autre port possible
+        # Ajoutez vos domaines de production ici
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Création des tables au démarrage
-models.Base.metadata.create_all(bind=engine)
+# Créer les tables au démarrage (si elles n'existent pas)
+# Note: En production, utilisez Alembic pour les migrations
+Base.metadata.create_all(bind=engine)
 
-# --- Schéma pour le login
-class UtilisateurLogin(BaseModel):
-    email: str
-    mot_de_passe: str
+# Inclure les routers
+app.include_router(auth_router)
 
-# --- Inscription
-@app.post("/auth/register", response_model=schema.UtilisateurOut, status_code=201)
-def register(user_in: schema.UtilisateurCreate, db: Session = Depends(get_db)):
-    existing = crud.get_user_by_email(db, user_in.email)
-    if existing:
-        raise HTTPException(status_code=400, detail="Email déjà utilisé")
-    user = crud.create_user(db, user_in)
-    return user
-
-# --- Connexion
-@app.post("/auth/login", response_model=schema.Token)
-def login_json(payload: UtilisateurLogin, db: Session = Depends(get_db)):
-    user = crud.get_user_by_email(db, payload.email)
-    if not user or not auth_utils.verify_password(payload.mot_de_passe, user.mot_de_passe_hash):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Identifiants invalides")
-    user.derniere_connexion = datetime.utcnow()
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    access_token = auth_utils.create_access_token(data={"sub": str(user.id), "email": user.email})
-    return {"access_token": access_token, "token_type": "bearer"}
-
-# --- CRUD Source
-@app.post("/sources", response_model=schema.SourceOut)
-def create_source(source_in: schema.SourceCreate, db: Session = Depends(get_db)):
-    return crud.create_source(db, source_in)
-
-@app.get("/sources", response_model=list[schema.SourceOut])
-def get_sources(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return crud.list_sources(db, skip, limit)
-
-# --- CRUD Tâche
-@app.post("/taches", response_model=schema.TacheOut)
-def create_tache(tache_in: schema.TacheCreate, db: Session = Depends(get_db)):
-    return crud.create_tache(db, tache_in)
-
-@app.get("/taches", response_model=list[schema.TacheOut])
-def get_taches(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return crud.list_taches(db, skip, limit)
-
-# --- Refresh token
-class RefreshRequest(BaseModel):
-    refresh_token: str
-
-@app.post("/refresh")
-def refresh_token(request: RefreshRequest, db: Session = Depends(get_db)):
-    db_token = db.query(models.RefreshToken).filter_by(token=request.refresh_token).first()
-    if not db_token or db_token.is_expired():
-        raise HTTPException(status_code=401, detail="Token invalide ou expiré")
-    new_access_token = auth_utils.create_access_token(
-        data={"sub": db_token.user_id, "role": db_token.user.role.nom if db_token.user.role else "user"}
-    )
-    return {"access_token": new_access_token, "token_type": "bearer"}
-
-# --- Route racine
+# Route de santé
 @app.get("/")
 def root():
-    return {"message": "API Extra Africa opérationnelle"}
+    return {
+        "message": "Bienvenue sur l'API ISD AFRIK EXTRA",
+        "version": "2.0.0",
+        "status": "online"
+    }
 
-# --- Routes externes (auth.py)
-app.include_router(auth_router)
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+# Point d'entrée pour lancer le serveur
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True  # Auto-reload en développement
+    )

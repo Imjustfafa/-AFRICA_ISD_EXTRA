@@ -4,8 +4,10 @@ Routes d'authentification pour ISD AFRIK - Multi-utilisateurs
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import Dict
+from typing import Dict, List, Optional
 import secrets
+from datetime import datetime
+
 from app.database import get_db
 from app.models import (
     Compte,
@@ -44,7 +46,10 @@ from app.auth_utils import (
     get_current_user,
     get_current_admin
 )
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+# Note: Le préfixe "/auth" est géré dans main.py. 
+# On laisse APIRouter() vide ici pour éviter les doubles préfixes.
+router = APIRouter(tags=["Authentication"])
 
 # ============================================
 # INSCRIPTION - UTILISATEUR LAMBDA
@@ -53,16 +58,10 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 @router.post("/register/lambda", response_model=UtilisateurLambdaOut, status_code=status.HTTP_201_CREATED)
 def register_lambda(user_data: UtilisateurLambdaCreate, db: Session = Depends(get_db)):
     """Inscription d'un utilisateur lambda (standard)"""
-    
-    # Vérifier si l'email existe déjà
     existing_compte = db.query(Compte).filter(Compte.email == user_data.email).first()
     if existing_compte:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un compte avec cet email existe déjà"
-        )
+        raise HTTPException(status_code=400, detail="Un compte avec cet email existe déjà")
     
-    # Créer le compte
     compte = Compte(
         email=user_data.email,
         mot_de_passe_hash=hash_password(user_data.mot_de_passe),
@@ -71,9 +70,8 @@ def register_lambda(user_data: UtilisateurLambdaCreate, db: Session = Depends(ge
         verifie=False
     )
     db.add(compte)
-    db.flush()  # Pour obtenir l'ID
+    db.flush() 
     
-    # Créer l'utilisateur lambda
     utilisateur = UtilisateurLambda(
         compte_id=compte.id,
         nom=user_data.nom,
@@ -85,8 +83,7 @@ def register_lambda(user_data: UtilisateurLambdaCreate, db: Session = Depends(ge
     db.commit()
     db.refresh(utilisateur)
     
-    # Préparer la réponse
-    response = UtilisateurLambdaOut(
+    return UtilisateurLambdaOut(
         id=utilisateur.id,
         compte_id=utilisateur.compte_id,
         nom=utilisateur.nom,
@@ -98,9 +95,6 @@ def register_lambda(user_data: UtilisateurLambdaCreate, db: Session = Depends(ge
         verifie=compte.verifie,
         created_at=utilisateur.created_at
     )
-    
-    return response
-
 
 # ============================================
 # INSCRIPTION - ENTREPRISE (B2B)
@@ -109,16 +103,10 @@ def register_lambda(user_data: UtilisateurLambdaCreate, db: Session = Depends(ge
 @router.post("/register/entreprise", response_model=UtilisateurEntrepriseOut, status_code=status.HTTP_201_CREATED)
 def register_entreprise(user_data: UtilisateurEntrepriseCreate, db: Session = Depends(get_db)):
     """Inscription d'une entreprise (B2B)"""
-    
-    # Vérifier si l'email existe déjà
     existing_compte = db.query(Compte).filter(Compte.email == user_data.email).first()
     if existing_compte:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un compte avec cet email existe déjà"
-        )
+        raise HTTPException(status_code=400, detail="Un compte avec cet email existe déjà")
     
-    # Créer le compte
     compte = Compte(
         email=user_data.email,
         mot_de_passe_hash=hash_password(user_data.mot_de_passe),
@@ -129,7 +117,6 @@ def register_entreprise(user_data: UtilisateurEntrepriseCreate, db: Session = De
     db.add(compte)
     db.flush()
     
-    # Créer l'utilisateur entreprise
     utilisateur = UtilisateurEntreprise(
         compte_id=compte.id,
         nom_entreprise=user_data.nom_entreprise,
@@ -150,8 +137,7 @@ def register_entreprise(user_data: UtilisateurEntrepriseCreate, db: Session = De
     db.commit()
     db.refresh(utilisateur)
     
-    # Préparer la réponse
-    response = UtilisateurEntrepriseOut(
+    return UtilisateurEntrepriseOut(
         id=utilisateur.id,
         compte_id=utilisateur.compte_id,
         nom_entreprise=utilisateur.nom_entreprise,
@@ -171,9 +157,6 @@ def register_entreprise(user_data: UtilisateurEntrepriseCreate, db: Session = De
         verifie=compte.verifie,
         created_at=utilisateur.created_at
     )
-    
-    return response
-
 
 # ============================================
 # INSCRIPTION - GOUVERNEMENT (B2G)
@@ -182,27 +165,20 @@ def register_entreprise(user_data: UtilisateurEntrepriseCreate, db: Session = De
 @router.post("/register/gouvernement", response_model=UtilisateurGouvernementOut, status_code=status.HTTP_201_CREATED)
 def register_gouvernement(user_data: UtilisateurGouvernementCreate, db: Session = Depends(get_db)):
     """Inscription d'une institution gouvernementale (B2G)"""
-    
-    # Vérifier si l'email existe déjà
     existing_compte = db.query(Compte).filter(Compte.email == user_data.email).first()
     if existing_compte:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un compte avec cet email existe déjà"
-        )
+        raise HTTPException(status_code=400, detail="Un compte avec cet email existe déjà")
     
-    # Créer le compte
     compte = Compte(
         email=user_data.email,
         mot_de_passe_hash=hash_password(user_data.mot_de_passe),
         type_utilisateur="gouvernement",
         actif=True,
-        verifie=False  # En attente de validation admin
+        verifie=False
     )
     db.add(compte)
     db.flush()
     
-    # Créer l'utilisateur gouvernement
     utilisateur = UtilisateurGouvernement(
         compte_id=compte.id,
         ministere=user_data.ministere,
@@ -215,34 +191,23 @@ def register_gouvernement(user_data: UtilisateurGouvernementCreate, db: Session 
         telephone_bureau=user_data.telephone_bureau,
         adresse_bureau=user_data.adresse_bureau,
         document_autorisation=user_data.document_autorisation,
-        statut_validation="en_attente",  # Nécessite validation admin
-        niveau_acces="standard"
+        statut_validation="en_attente"
     )
     db.add(utilisateur)
     db.commit()
     db.refresh(utilisateur)
     
-    # Préparer la réponse
-    response = UtilisateurGouvernementOut(
-        id=utilisateur.id,
-        compte_id=utilisateur.compte_id,
-        ministere=utilisateur.ministere,
-        departement=utilisateur.departement,
-        nom_responsable=utilisateur.nom_responsable,
-        prenom_responsable=utilisateur.prenom_responsable,
-        fonction=utilisateur.fonction,
-        pays=utilisateur.pays,
-        telephone=utilisateur.telephone,
-        niveau_acces=utilisateur.niveau_acces,
-        secteurs_autorises=utilisateur.secteurs_autorises,
-        statut_validation=utilisateur.statut_validation,
-        email=compte.email,
-        actif=compte.actif,
-        verifie=compte.verifie,
-        created_at=utilisateur.created_at
-    )
-    
-    return response
+   # Remplacez tout votre bloc return par :
+    out_data = {
+        **utilisateur.__dict__,
+        "email": compte.email,
+        "actif": compte.actif,
+        "verifie": compte.verifie
+    }
+    return UtilisateurGouvernementOut(**out_data)
+
+
+
 
 
 # ============================================
@@ -252,20 +217,13 @@ def register_gouvernement(user_data: UtilisateurGouvernementCreate, db: Session 
 @router.post("/register/developpeur", response_model=UtilisateurDeveloppeurOut, status_code=status.HTTP_201_CREATED)
 def register_developpeur(user_data: UtilisateurDeveloppeurCreate, db: Session = Depends(get_db)):
     """Inscription d'un développeur (accès API)"""
-    
-    # Vérifier si l'email existe déjà
     existing_compte = db.query(Compte).filter(Compte.email == user_data.email).first()
     if existing_compte:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un compte avec cet email existe déjà"
-        )
+        raise HTTPException(status_code=400, detail="Un compte avec cet email existe déjà")
     
-    # Générer les clés API
     api_key = secrets.token_urlsafe(32)
     api_secret = secrets.token_urlsafe(32)
     
-    # Créer le compte
     compte = Compte(
         email=user_data.email,
         mot_de_passe_hash=hash_password(user_data.mot_de_passe),
@@ -276,7 +234,6 @@ def register_developpeur(user_data: UtilisateurDeveloppeurCreate, db: Session = 
     db.add(compte)
     db.flush()
     
-    # Créer l'utilisateur développeur
     utilisateur = UtilisateurDeveloppeur(
         compte_id=compte.id,
         nom=user_data.nom,
@@ -298,33 +255,12 @@ def register_developpeur(user_data: UtilisateurDeveloppeurCreate, db: Session = 
     db.commit()
     db.refresh(utilisateur)
     
-    # Préparer la réponse
-    response = UtilisateurDeveloppeurOut(
-        id=utilisateur.id,
-        compte_id=utilisateur.compte_id,
-        nom=utilisateur.nom,
-        prenom=utilisateur.prenom,
-        nom_projet=utilisateur.nom_projet,
-        type_projet=utilisateur.type_projet,
-        entreprise=utilisateur.entreprise,
-        pays=utilisateur.pays,
-        site_web=utilisateur.site_web,
-        github=utilisateur.github,
-        api_key=utilisateur.api_key,
-        quota_journalier=utilisateur.quota_journalier,
-        quota_mensuel=utilisateur.quota_mensuel,
-        requetes_utilisees_jour=utilisateur.requetes_utilisees_jour,
-        requetes_utilisees_mois=utilisateur.requetes_utilisees_mois,
-        plan_api=utilisateur.plan_api,
-        endpoints_autorises=utilisateur.endpoints_autorises,
+    return UtilisateurDeveloppeurOut(
+        **utilisateur.__dict__,
         email=compte.email,
         actif=compte.actif,
-        verifie=compte.verifie,
-        created_at=utilisateur.created_at
+        verifie=compte.verifie
     )
-    
-    return response
-
 
 # ============================================
 # INSCRIPTION - ANALYSTE
@@ -333,16 +269,10 @@ def register_developpeur(user_data: UtilisateurDeveloppeurCreate, db: Session = 
 @router.post("/register/analyste", response_model=UtilisateurAnalysteOut, status_code=status.HTTP_201_CREATED)
 def register_analyste(user_data: UtilisateurAnalysteCreate, db: Session = Depends(get_db)):
     """Inscription d'un analyste"""
-    
-    # Vérifier si l'email existe déjà
     existing_compte = db.query(Compte).filter(Compte.email == user_data.email).first()
     if existing_compte:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Un compte avec cet email existe déjà"
-        )
+        raise HTTPException(status_code=400, detail="Un compte avec cet email existe déjà")
     
-    # Créer le compte
     compte = Compte(
         email=user_data.email,
         mot_de_passe_hash=hash_password(user_data.mot_de_passe),
@@ -353,7 +283,6 @@ def register_analyste(user_data: UtilisateurAnalysteCreate, db: Session = Depend
     db.add(compte)
     db.flush()
     
-    # Créer l'utilisateur analyste
     utilisateur = UtilisateurAnalyste(
         compte_id=compte.id,
         nom=user_data.nom,
@@ -373,29 +302,12 @@ def register_analyste(user_data: UtilisateurAnalysteCreate, db: Session = Depend
     db.commit()
     db.refresh(utilisateur)
     
-    # Préparer la réponse
-    response = UtilisateurAnalysteOut(
-        id=utilisateur.id,
-        compte_id=utilisateur.compte_id,
-        nom=utilisateur.nom,
-        prenom=utilisateur.prenom,
-        organisation=utilisateur.organisation,
-        type_organisation=utilisateur.type_organisation,
-        fonction=utilisateur.fonction,
-        specialites=utilisateur.specialites,
-        pays_expertise=utilisateur.pays_expertise,
-        pays_residence=utilisateur.pays_residence,
-        linkedin=utilisateur.linkedin,
-        niveau_acces=utilisateur.niveau_acces,
-        modules_autorises=utilisateur.modules_autorises,
+    return UtilisateurAnalysteOut(
+        **utilisateur.__dict__,
         email=compte.email,
         actif=compte.actif,
-        verifie=compte.verifie,
-        created_at=utilisateur.created_at
+        verifie=compte.verifie
     )
-    
-    return response
-
 
 # ============================================
 # CONNEXION - UTILISATEURS (TOUS TYPES)
@@ -403,47 +315,24 @@ def register_analyste(user_data: UtilisateurAnalysteCreate, db: Session = Depend
 
 @router.post("/login", response_model=Token)
 def login(credentials: CompteLogin, db: Session = Depends(get_db)):
-    """Connexion pour tous les types d'utilisateurs (sauf admin)"""
-    
-    # Chercher le compte
     compte = db.query(Compte).filter(Compte.email == credentials.email).first()
     
     if not compte or not verify_password(credentials.mot_de_passe, compte.mot_de_passe_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Email ou mot de passe incorrect"
-        )
+        raise HTTPException(status_code=401, detail="Email ou mot de passe incorrect")
     
     if not compte.actif:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Votre compte a été désactivé"
-        )
+        raise HTTPException(status_code=403, detail="Votre compte a été désactivé")
     
-    # Vérifier la validation pour les gouvernements
     if compte.type_utilisateur == "gouvernement":
-        utilisateur_gouv = db.query(UtilisateurGouvernement).filter(
-            UtilisateurGouvernement.compte_id == compte.id
-        ).first()
-        
+        utilisateur_gouv = db.query(UtilisateurGouvernement).filter(UtilisateurGouvernement.compte_id == compte.id).first()
         if utilisateur_gouv and utilisateur_gouv.statut_validation != "validé":
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Votre compte est en attente de validation par un administrateur"
-            )
+            raise HTTPException(status_code=403, detail="Compte en attente de validation")
     
-    # Mettre à jour la dernière connexion
-    from datetime import datetime
     compte.derniere_connexion = datetime.now()
     db.commit()
     
-    # Créer le token JWT
     access_token = create_access_token(
-        data={
-            "sub": str(compte.id),
-            "email": compte.email,
-            "type": compte.type_utilisateur
-        }
+        data={"sub": str(compte.id), "email": compte.email, "type": compte.type_utilisateur}
     )
     
     return Token(
@@ -453,43 +342,25 @@ def login(credentials: CompteLogin, db: Session = Depends(get_db)):
         user_id=compte.id
     )
 
-
 # ============================================
 # CONNEXION - ADMIN (SÉPARÉE)
 # ============================================
 
 @router.post("/admin/login", response_model=Token)
 def admin_login(credentials: AdminLogin, db: Session = Depends(get_db)):
-    """Connexion pour les administrateurs (séparée)"""
-    
-    # Chercher l'admin
     admin = db.query(Admin).filter(Admin.email == credentials.email).first()
     
     if not admin or not verify_password(credentials.mot_de_passe, admin.mot_de_passe_hash):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Email ou mot de passe incorrect"
-        )
+        raise HTTPException(status_code=401, detail="Email ou mot de passe administrateur incorrect")
     
     if not admin.actif:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Votre compte admin a été désactivé"
-        )
+        raise HTTPException(status_code=403, detail="Ce compte administrateur est désactivé")
     
-    # Mettre à jour la dernière connexion
-    from datetime import datetime
     admin.derniere_connexion = datetime.now()
     db.commit()
     
-    # Créer le token JWT
     access_token = create_access_token(
-        data={
-            "sub": str(admin.id),
-            "email": admin.email,
-            "type": "admin",
-            "niveau": admin.niveau_admin
-        }
+        data={"sub": str(admin.id), "email": admin.email, "type": "admin", "niveau": admin.niveau_admin}
     )
     
     return Token(
@@ -499,76 +370,80 @@ def admin_login(credentials: AdminLogin, db: Session = Depends(get_db)):
         user_id=admin.id
     )
 
-
 # ============================================
 # ROUTES DE PROFIL (PROTÉGÉES)
 # ============================================
 
 @router.get("/me")
 def get_current_user_info(current_user: Dict = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Obtenir les informations de l'utilisateur connecté"""
-    
     compte_id = current_user.get("sub")
     user_type = current_user.get("type")
     
     compte = db.query(Compte).filter(Compte.id == compte_id).first()
-    
     if not compte:
         raise HTTPException(status_code=404, detail="Utilisateur non trouvé")
     
-    # Récupérer les détails selon le type
+    detail = None
     if user_type == "lambda":
-        utilisateur = db.query(UtilisateurLambda).filter(UtilisateurLambda.compte_id == compte_id).first()
-        return {
-            "compte": {
-                "id": compte.id,
-                "email": compte.email,
-                "type_utilisateur": compte.type_utilisateur,
-                "actif": compte.actif,
-                "verifie": compte.verifie
-            },
-            "utilisateur": {
-                "id": utilisateur.id,
-                "nom": utilisateur.nom,
-                "prenom": utilisateur.prenom,
-                "telephone": utilisateur.telephone,
-                "pays": utilisateur.pays
-            }
-        }
-    
+        detail = db.query(UtilisateurLambda).filter(UtilisateurLambda.compte_id == compte_id).first()
     elif user_type == "entreprise":
-        utilisateur = db.query(UtilisateurEntreprise).filter(UtilisateurEntreprise.compte_id == compte_id).first()
-        return {
-            "compte": {
-                "id": compte.id,
-                "email": compte.email,
-                "type_utilisateur": compte.type_utilisateur,
-                "actif": compte.actif,
-                "verifie": compte.verifie
-            },
-            "utilisateur": {
-                "id": utilisateur.id,
-                "nom_entreprise": utilisateur.nom_entreprise,
-                "secteur_activite": utilisateur.secteur_activite,
-                "pays": utilisateur.pays,
-                "abonnement": utilisateur.abonnement
-            }
-        }
-    
-    # Ajouter les autres types selon besoin...
-    
-    return {"message": "Type d'utilisateur non supporté pour le moment"}
+        detail = db.query(UtilisateurEntreprise).filter(UtilisateurEntreprise.compte_id == compte_id).first()
+    elif user_type == "gouvernement":
+        detail = db.query(UtilisateurGouvernement).filter(UtilisateurGouvernement.compte_id == compte_id).first()
+    elif user_type == "developpeur":
+        detail = db.query(UtilisateurDeveloppeur).filter(UtilisateurDeveloppeur.compte_id == compte_id).first()
+    elif user_type == "analyste":
+        detail = db.query(UtilisateurAnalyste).filter(UtilisateurAnalyste.compte_id == compte_id).first()
 
+    return {
+        "compte": {
+            "id": compte.id,
+            "email": compte.email,
+            "type_utilisateur": compte.type_utilisateur,
+            "actif": compte.actif
+        },
+        "utilisateur": detail
+    }
 
 @router.get("/admin/me", response_model=AdminOut)
 def get_current_admin_info(current_admin: Dict = Depends(get_current_admin), db: Session = Depends(get_db)):
-    """Obtenir les informations de l'admin connecté"""
-    
     admin_id = current_admin.get("sub")
-    
+    admin = db.query(Admin).filter(Admin.id == admin_id).first()
+    if not admin:
+        raise HTTPException(status_code=404, detail="Admin non trouvé")
+    return admin
+# ============================================
+# ROUTE ADMIN/ME - PROFIL ADMIN
+# ============================================
+
+@router.get("/admin/me", response_model=AdminOut)
+def get_current_admin_info(
+    current_admin: Dict = Depends(get_current_admin), 
+    db: Session = Depends(get_db)
+):
+    """
+    Récupérer le profil de l'admin connecté
+    """
+    admin_id = current_admin.get("sub")
     admin = db.query(Admin).filter(Admin.id == admin_id).first()
     
     if not admin:
         raise HTTPException(status_code=404, detail="Admin non trouvé")
     
-    return admin
+    # Mettre à jour la dernière connexion
+    admin.derniere_connexion = datetime.now()
+    db.commit()
+    
+    return AdminOut(
+        id=admin.id,
+        email=admin.email,
+        nom=admin.nom,
+        prenom=admin.prenom,
+        niveau_admin=admin.niveau_admin,
+        module_assigne=admin.module_assigne,
+        permissions=admin.permissions or [],
+        pays_autorises=admin.pays_autorises,
+        actif=admin.actif,
+        derniere_connexion=admin.derniere_connexion,
+        created_at=admin.created_at
+    )

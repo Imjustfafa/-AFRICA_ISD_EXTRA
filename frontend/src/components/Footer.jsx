@@ -1,11 +1,17 @@
 // src/components/Footer.jsx
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "./Footer.css";
 
 export default function Footer() {
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+
+  // CACHER complètement le footer sur TOUTES les pages admin
+  if (location.pathname.startsWith('/admin')) {
+    return null;
+  }
 
   // 5 pays couverts
   const countries = [
@@ -16,7 +22,7 @@ export default function Footer() {
     { code: "CI", name: "Côte d'Ivoire", flag: "🇨🇮" },
   ];
 
-  // 5 modules
+  // Les 5 modules
   const modules = [
     { name: "Data Extraction", icon: "🔍" },
     { name: "Data Cleaning", icon: "✨" },

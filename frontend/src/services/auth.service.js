@@ -2,129 +2,229 @@
 import api from './api';
 
 const authService = {
-  // Inscription Lambda
-  async registerLambda(userData) {
+  // ============================================
+  // INSCRIPTIONS
+  // ============================================
+  
+  registerLambda: async (userData) => {
     try {
       const response = await api.post('/auth/register/lambda', userData);
       return response.data;
     } catch (error) {
-      console.error('Erreur registerLambda:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Inscription Entreprise
-  async registerEntreprise(userData) {
+  registerEntreprise: async (userData) => {
     try {
       const response = await api.post('/auth/register/entreprise', userData);
       return response.data;
     } catch (error) {
-      console.error('Erreur registerEntreprise:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Inscription Gouvernement (avec fichier)
-  async registerGouvernement(formData) {
+  registerGouvernement: async (userData) => {
     try {
-      const response = await api.post('/auth/register/gouvernement', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const response = await api.post('/auth/register/gouvernement', userData);
       return response.data;
     } catch (error) {
-      console.error('Erreur registerGouvernement:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Inscription Développeur
-  async registerDeveloppeur(userData) {
+  registerDeveloppeur: async (userData) => {
     try {
       const response = await api.post('/auth/register/developpeur', userData);
       return response.data;
     } catch (error) {
-      console.error('Erreur registerDeveloppeur:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
+  registerDeveloppeur: async (userData) => {
+  try {
+    const response = await api.post('/auth/register/developpeur', userData);
+    return response.data;
+  } catch (error) {
+    // 🔍 AFFICHER L'ERREUR COMPLÈTE
+    console.log('🔍 ERREUR DÉTAILLÉE:', JSON.stringify(error.response?.data, null, 2));
+    
+    const errorMessage = extractErrorMessage(error);
+    throw new Error(errorMessage);
+  }
+},
 
-  // Inscription Analyste
-  async registerAnalyste(userData) {
+  registerAnalyste: async (userData) => {
     try {
       const response = await api.post('/auth/register/analyste', userData);
       return response.data;
     } catch (error) {
-      console.error('Erreur registerAnalyste:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Connexion utilisateur
-  async login(email, password) {
+  // ============================================
+  // CONNEXION UTILISATEUR
+  // ============================================
+  
+  login: async (email, password) => {
     try {
-      const response = await api.post('/auth/login', { email, password });
-      
+      const response = await api.post('/auth/login', {
+        email,
+        mot_de_passe: password,
+      });
       if (response.data.access_token) {
-        localStorage.setItem('token', response.data.access_token);
-        localStorage.setItem('user', JSON.stringify(response.data.user));
+        localStorage.setItem('access_token', response.data.access_token);
         localStorage.setItem('user_type', response.data.user_type);
+        localStorage.setItem('user_id', response.data.user_id);
       }
-      
       return response.data;
     } catch (error) {
-      console.error('Erreur login:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Connexion admin
-  async adminLogin(email, password) {
+  // ============================================
+  // CONNEXION ADMIN (ROUTE CORRIGÉE ✅)
+  // ============================================
+  
+  adminLogin: async (email, password) => {
     try {
-      const response = await api.post('/admin/login', { email, password });
-      
+      const response = await api.post('/auth/admin/login', {
+        email,
+        mot_de_passe: password,
+      });
       if (response.data.access_token) {
-        localStorage.setItem('admin_token', response.data.access_token);
-        localStorage.setItem('admin_user', JSON.stringify(response.data.user));
-        localStorage.setItem('user_type', response.data.user_type);
-        if (response.data.module) {
-          localStorage.setItem('admin_module', response.data.module);
-        }
+        localStorage.setItem('access_token', response.data.access_token);
+        localStorage.setItem('user_type', 'admin');
+        localStorage.setItem('user_id', response.data.user_id);
       }
-      
       return response.data;
     } catch (error) {
-      console.error('Erreur adminLogin:', error.response?.data || error.message);
-      throw error;
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
     }
   },
 
-  // Déconnexion
-  logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+  // ============================================
+  // DÉCONNEXION
+  // ============================================
+  
+  logout: () => {
+    localStorage.removeItem('access_token');
     localStorage.removeItem('user_type');
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
-    localStorage.removeItem('admin_module');
+    localStorage.removeItem('user_id');
+    window.location.href = '/';
   },
 
-  // Récupérer l'utilisateur actuel
-  getCurrentUser() {
-    const userStr = localStorage.getItem('user');
-    return userStr ? JSON.parse(userStr) : null;
+  // ============================================
+  // RÉCUPÉRATION PROFIL
+  // ============================================
+  
+  getCurrentUser: async () => {
+    try {
+      const response = await api.get('/auth/me');
+      return response.data;
+    } catch (error) {
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
+    }
   },
 
-  // Vérifier si authentifié
-  isAuthenticated() {
-    return !!localStorage.getItem('token');
+  getCurrentAdmin: async () => {
+    try {
+      const response = await api.get('/admin/me');
+      return response.data;
+    } catch (error) {
+      const errorMessage = extractErrorMessage(error);
+      throw new Error(errorMessage);
+    }
   },
 
-  // Récupérer le type d'utilisateur
-  getUserType() {
+  // ============================================
+  // HELPERS
+  // ============================================
+  
+  isAuthenticated: () => {
+    return !!localStorage.getItem('access_token');
+  },
+
+  getUserType: () => {
     return localStorage.getItem('user_type');
   },
+
+  getUserId: () => {
+    return localStorage.getItem('user_id');
+  },
+
+  getToken: () => {
+    return localStorage.getItem('access_token');
+  },
 };
+
+// ============================================
+// FONCTION UTILITAIRE POUR EXTRAIRE LES ERREURS
+// ============================================
+
+/**
+ * Extrait un message d'erreur lisible depuis la réponse de l'API
+ */
+function extractErrorMessage(error) {
+  // Si c'est une erreur réseau
+  if (!error.response) {
+    return 'Erreur de connexion au serveur. Vérifiez votre connexion internet.';
+  }
+
+  const { data, status } = error.response;
+
+  // Erreur 422 - Validation
+  if (status === 422 && data.detail) {
+    if (Array.isArray(data.detail)) {
+      // Erreurs de validation Pydantic
+      return data.detail
+        .map(err => {
+          const field = err.loc[err.loc.length - 1];
+          return `${field}: ${err.msg}`;
+        })
+        .join(', ');
+    } else if (typeof data.detail === 'string') {
+      return data.detail;
+    }
+  }
+
+  // Erreur 400 - Bad Request
+  if (status === 400 && data.detail) {
+    return data.detail;
+  }
+
+  // Erreur 401 - Non autorisé
+  if (status === 401) {
+    return 'Email ou mot de passe incorrect';
+  }
+
+  // Erreur 403 - Interdit
+  if (status === 403) {
+    return 'Accès non autorisé';
+  }
+
+  // Erreur 404 - Non trouvé
+  if (status === 404) {
+    return 'Ressource non trouvée';
+  }
+
+  // Erreur 500 - Erreur serveur
+  if (status >= 500) {
+    return 'Erreur interne du serveur. Veuillez réessayer plus tard.';
+  }
+
+  // Message par défaut
+  return data.detail || data.message || 'Une erreur est survenue';
+}
 
 export default authService;

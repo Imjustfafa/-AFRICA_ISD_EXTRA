@@ -162,7 +162,7 @@ class UtilisateurGouvernementOut(BaseModel):
     pays: str
     telephone: Optional[str]
     niveau_acces: str
-    secteurs_autorises: Optional[List[str]]
+    secteurs_autorises: Optional[List[str]] = [] 
     statut_validation: str
     email: EmailStr
     actif: bool
@@ -449,3 +449,6 @@ class AbonnementOut(BaseModel):
     
     class Config:
         from_attributes = True
+        
+        
+        

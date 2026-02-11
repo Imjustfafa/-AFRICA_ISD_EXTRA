@@ -11,7 +11,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
     email: '',
-    password: '',
+    password: '', // On garde 'password' ici pour l'état interne du formulaire
   });
 
   // Message de succès après inscription
@@ -31,39 +31,43 @@ const Login = () => {
     setLoading(true);
 
     try {
+      // APPEL AU SERVICE : authService.login se chargera d'envoyer 'mot_de_passe' au backend
       const response = await authService.login(formData.email, formData.password);
       
-      // Rediriger selon le type d'utilisateur
-      switch (response.user_type) {
-        case 'lambda':
-          navigate('/dashboard');
-          break;
-        case 'entreprise':
-          navigate('/dashboard/entreprise');
-          break;
-        case 'gouvernement':
-          navigate('/dashboard/gouvernement');
-          break;
-        case 'developpeur':
-          navigate('/dashboard/developpeur');
-          break;
-        case 'analyste':
-          navigate('/dashboard/analyste');
-          break;
-        default:
-          navigate('/dashboard');
-      }
+      console.log("Connexion réussie ! Type utilisateur :", response.user_type);
+
+      // REDIRECTION BASÉE SUR LA RÉPONSE DU TOKEN (auth.py renvoie user_type)
+      // Nous utilisons une redirection immédiate après le stockage du token
+      const destination = {
+        'lambda': '/dashboard',
+        'entreprise': '/dashboard/entreprise',
+        'gouvernement': '/dashboard/gouvernement',
+        'developpeur': '/dashboard/developpeur',
+        'analyste': '/dashboard/analyste',
+        'admin': '/admin/dashboard'
+      }[response.user_type] || '/dashboard';
+
+      navigate(destination);
+
     } catch (err) {
-      setError(
-        err.response?.data?.detail || 
-        'Email ou mot de passe incorrect'
-      );
+      // GESTION DES ERREURS AMÉLIORÉE
+      // Si le backend renvoie un message précis (ex: "Email ou mot de passe incorrect")
+      const errorMessage = err.response?.data?.detail || 'Erreur de connexion au serveur';
+      
+      // Cas particulier de l'erreur 422 (souvent un problème de format côté client)
+      if (err.response?.status === 422) {
+        setError("Erreur de format de données. Veuillez vérifier vos saisies.");
+      } else {
+        setError(errorMessage);
+      }
+      
+      console.error('Login error detail:', err.response?.data);
     } finally {
       setLoading(false);
     }
   };
 
-  // Styles
+  // --- STYLES (Inchangés pour garder votre beau design) ---
   const containerStyle = {
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
@@ -82,152 +86,60 @@ const Login = () => {
     maxWidth: '500px',
   };
 
-  const headerStyle = {
-    textAlign: 'center',
-    marginBottom: '2rem',
-  };
-
+  const headerStyle = { textAlign: 'center', marginBottom: '2rem' };
   const iconContainerStyle = {
-    width: '80px',
-    height: '80px',
-    margin: '0 auto 1.5rem',
+    width: '80px', height: '80px', margin: '0 auto 1.5rem',
     background: 'linear-gradient(135deg, #fb9c08, #fd8c00)',
-    borderRadius: '1rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center',
   };
 
-  const titleStyle = {
-    fontSize: '2rem',
-    fontWeight: 'bold',
-    color: '#172243',
-    marginBottom: '0.5rem',
-  };
-
-  const subtitleStyle = {
-    color: '#6b7280',
-    fontSize: '1rem',
-  };
-
-  const successStyle = {
-    background: '#d1fae5',
-    border: '1px solid #86efac',
-    borderRadius: '0.75rem',
-    padding: '1rem',
-    marginBottom: '1.5rem',
-  };
-
-  const errorStyle = {
-    background: '#fee2e2',
-    border: '1px solid #fecaca',
-    borderRadius: '0.75rem',
-    padding: '1rem',
-    marginBottom: '1.5rem',
-  };
-
-  const formGroupStyle = {
-    marginBottom: '1.5rem',
-  };
-
-  const labelStyle = {
-    display: 'block',
-    fontSize: '0.875rem',
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: '0.5rem',
-  };
-
-  const inputContainerStyle = {
-    position: 'relative',
-  };
-
-  const iconStyle = {
-    position: 'absolute',
-    left: '1rem',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    color: '#9ca3af',
-  };
-
+  const titleStyle = { fontSize: '2rem', fontWeight: 'bold', color: '#172243', marginBottom: '0.5rem' };
+  const subtitleStyle = { color: '#6b7280', fontSize: '1rem' };
+  const successStyle = { background: '#d1fae5', border: '1px solid #86efac', borderRadius: '0.75rem', padding: '1rem', marginBottom: '1.5rem' };
+  const errorStyle = { background: '#fee2e2', border: '1px solid #fecaca', borderRadius: '0.75rem', padding: '1rem', marginBottom: '1.5rem' };
+  const formGroupStyle = { marginBottom: '1.5rem' };
+  const labelStyle = { display: 'block', fontSize: '0.875rem', fontWeight: '600', color: '#374151', marginBottom: '0.5rem' };
+  const inputContainerStyle = { position: 'relative' };
+  const iconStyle = { position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' };
+  
   const inputStyle = {
-    width: '100%',
-    padding: '0.75rem 1rem 0.75rem 3rem',
-    border: '2px solid #e5e7eb',
-    borderRadius: '0.75rem',
-    fontSize: '1rem',
-    transition: 'all 0.2s',
-    boxSizing: 'border-box',
-  };
-
-  const inputFocusStyle = {
-    ...inputStyle,
-    borderColor: '#fb9c08',
-    outline: 'none',
-    boxShadow: '0 0 0 3px rgba(251, 156, 8, 0.1)',
-  };
-
-  const forgotPasswordStyle = {
-    textAlign: 'right',
-    marginTop: '0.5rem',
+    width: '100%', padding: '0.75rem 1rem 0.75rem 3rem',
+    border: '2px solid #e5e7eb', borderRadius: '0.75rem', fontSize: '1rem',
+    transition: 'all 0.2s', boxSizing: 'border-box',
   };
 
   const buttonStyle = {
-    width: '100%',
-    padding: '1rem',
-    background: 'linear-gradient(135deg, #fb9c08, #fd8c00)',
-    color: 'white',
-    border: 'none',
-    borderRadius: '0.75rem',
-    fontSize: '1.125rem',
-    fontWeight: '600',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'all 0.2s',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: '0.5rem',
-    opacity: loading ? 0.7 : 1,
-    boxShadow: '0 4px 12px rgba(251, 156, 8, 0.3)',
-  };
-
-  const linkStyle = {
-    textAlign: 'center',
-    marginTop: '1.5rem',
-    color: '#6b7280',
+    width: '100%', padding: '1rem', background: 'linear-gradient(135deg, #fb9c08, #fd8c00)',
+    color: 'white', border: 'none', borderRadius: '0.75rem', fontSize: '1.125rem',
+    fontWeight: '600', cursor: loading ? 'not-allowed' : 'pointer',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem',
+    opacity: loading ? 0.7 : 1, boxShadow: '0 4px 12px rgba(251, 156, 8, 0.3)',
   };
 
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
-        {/* Header */}
         <div style={headerStyle}>
           <div style={iconContainerStyle}>
             <LogIn size={40} color="white" />
           </div>
           <h2 style={titleStyle}>Connexion</h2>
-          <p style={subtitleStyle}>Accédez à votre compte</p>
+          <p style={subtitleStyle}>Accédez à votre compte ISD AFRIK</p>
         </div>
 
-        {/* Success Message */}
         {successMessage && (
           <div style={successStyle}>
-            <p style={{ color: '#059669', fontSize: '0.875rem', margin: 0 }}>
-              ✓ {successMessage}
-            </p>
+            <p style={{ color: '#059669', fontSize: '0.875rem', margin: 0 }}>✓ {successMessage}</p>
           </div>
         )}
 
-        {/* Error Message */}
         {error && (
           <div style={errorStyle}>
             <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0 }}>{error}</p>
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
-          {/* Email */}
           <div style={formGroupStyle}>
             <label style={labelStyle}>Email</label>
             <div style={inputContainerStyle}>
@@ -239,14 +151,11 @@ const Login = () => {
                 value={formData.email}
                 onChange={handleChange}
                 style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
                 placeholder="votre@email.com"
               />
             </div>
           </div>
 
-          {/* Mot de passe */}
           <div style={formGroupStyle}>
             <label style={labelStyle}>Mot de passe</label>
             <div style={inputContainerStyle}>
@@ -258,88 +167,36 @@ const Login = () => {
                 value={formData.password}
                 onChange={handleChange}
                 style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
                 placeholder="Votre mot de passe"
               />
             </div>
-            
-            {/* Forgot Password Link */}
-            <div style={forgotPasswordStyle}>
-              <button
-                type="button"
-                onClick={() => navigate('/forgot-password')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: '#fb9c08',
-                  fontSize: '0.875rem',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                }}
-              >
+            <div style={{ textAlign: 'right', marginTop: '0.5rem' }}>
+              <button type="button" onClick={() => navigate('/forgot-password')} 
+                      style={{ background: 'none', border: 'none', color: '#fb9c08', fontSize: '0.875rem', cursor: 'pointer', textDecoration: 'underline' }}>
                 Mot de passe oublié ?
               </button>
             </div>
           </div>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            style={buttonStyle}
-            onMouseEnter={(e) => {
-              if (!loading) {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 8px 16px rgba(251, 156, 8, 0.4)';
-              }
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(251, 156, 8, 0.3)';
-            }}
-          >
+          <button type="submit" disabled={loading} style={buttonStyle}>
             {loading ? (
-              <>
-                <Loader2 size={20} style={{ animation: 'spin 1s linear infinite' }} />
-                <span>Connexion...</span>
-              </>
+              <><Loader2 size={20} className="animate-spin" /><span>Vérification...</span></>
             ) : (
               <span>Se connecter</span>
             )}
           </button>
         </form>
 
-        {/* Register Link */}
-        <div style={linkStyle}>
-          <p style={{ fontSize: '0.875rem', margin: 0 }}>
+        <div style={{ textAlign: 'center', marginTop: '1.5rem', color: '#6b7280' }}>
+          <p style={{ fontSize: '0.875rem' }}>
             Pas encore de compte ?{' '}
-            <button
-              onClick={() => navigate('/select-user-type')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#fb9c08',
-                fontWeight: '600',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-              }}
-            >
+            <button onClick={() => navigate('/select-user-type')} 
+                    style={{ background: 'none', border: 'none', color: '#fb9c08', fontWeight: '600', cursor: 'pointer', textDecoration: 'underline' }}>
               S'inscrire
             </button>
           </p>
         </div>
       </div>
-
-      <style>
-        {`
-          @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-        `}
-      </style>
     </div>
   );
 };

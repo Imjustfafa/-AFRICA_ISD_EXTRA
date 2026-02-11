@@ -1,4 +1,4 @@
-// src/pages/auth/register/RegisterEntreprise.jsx
+// src/pages/auth/register/RegisterEntreprise.jsx - CORRIGÉ SELON BDD
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Mail, Lock, Phone, MapPin, Loader2, FileText, User, Globe } from 'lucide-react';
@@ -8,22 +8,26 @@ const RegisterEntreprise = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  
+  // ✅ CHAMPS CORRECTS SELON models.py
   const [formData, setFormData] = useState({
+    // Compte
     email: '',
     mot_de_passe: '',
     confirmPassword: '',
-    nom_entreprise: '',
-    secteur_activite: '',
-    nombre_employes: '',
-    adresse: '',
-    ville: '',
-    pays: 'BEN',
-    telephone: '',
-    site_web: '',
-    numero_registre_commerce: '',
-    contact_nom: '',
-    contact_prenom: '',
-    contact_fonction: '',
+    
+    // UtilisateurEntreprise (selon models.py)
+    nom_entreprise: '',          // ✅
+    nom_contact: '',             // ✅
+    prenom_contact: '',          // ✅
+    fonction_contact: '',        // ✅
+    secteur_activite: '',        // ✅
+    taille_entreprise: '',       // ✅ (TPE, PME, ETI, GE)
+    pays: 'BEN',                 // ✅
+    adresse: '',                 // ✅
+    telephone: '',               // ✅
+    site_web: '',                // ✅
+    numero_registre: '',         // ✅
   });
 
   const secteurs = [
@@ -40,12 +44,12 @@ const RegisterEntreprise = () => {
     'Autre',
   ];
 
+  // ✅ TAILLES selon models.py
   const taillesEntreprise = [
-    '1-10 employés',
-    '11-50 employés',
-    '51-200 employés',
-    '201-500 employés',
-    '500+ employés',
+    'TPE',
+    'PME',
+    'ETI',
+    'GE',
   ];
 
   const handleChange = (e) => {
@@ -78,7 +82,7 @@ const RegisterEntreprise = () => {
       
       navigate('/login', { 
         state: { 
-          message: 'Inscription réussie ! Votre compte entreprise est en cours de validation.' 
+          message: 'Inscription réussie ! Votre compte entreprise a été créé.' 
         } 
       });
     } catch (err) {
@@ -91,7 +95,8 @@ const RegisterEntreprise = () => {
     }
   };
 
-  // Styles
+  // ... (garder tous les styles identiques)
+  
   const containerStyle = {
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
@@ -239,7 +244,6 @@ const RegisterEntreprise = () => {
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
-        {/* Header */}
         <div style={headerStyle}>
           <div style={iconContainerStyle}>
             <Building2 size={40} color="white" />
@@ -248,16 +252,13 @@ const RegisterEntreprise = () => {
           <p style={subtitleStyle}>Créez votre compte professionnel B2B</p>
         </div>
 
-        {/* Error Message */}
         {error && (
           <div style={errorStyle}>
             <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0 }}>{error}</p>
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
-          {/* SECTION: Informations Entreprise */}
           <h3 style={sectionTitleStyle}>Informations de l'entreprise</h3>
 
           {/* Nom entreprise */}
@@ -296,20 +297,21 @@ const RegisterEntreprise = () => {
             </select>
           </div>
 
-          {/* Nombre d'employés */}
+          {/* Taille entreprise */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Nombre d'employés *</label>
+            <label style={labelStyle}>Taille de l'entreprise *</label>
             <select
-              name="nombre_employes"
+              name="taille_entreprise"
               required
-              value={formData.nombre_employes}
+              value={formData.taille_entreprise}
               onChange={handleChange}
               style={selectStyle}
             >
               <option value="">Sélectionnez une taille</option>
-              {taillesEntreprise.map((taille) => (
-                <option key={taille} value={taille}>{taille}</option>
-              ))}
+              <option value="TPE">TPE (Très Petite Entreprise)</option>
+              <option value="PME">PME (Petite et Moyenne Entreprise)</option>
+              <option value="ETI">ETI (Entreprise de Taille Intermédiaire)</option>
+              <option value="GE">GE (Grande Entreprise)</option>
             </select>
           </div>
 
@@ -320,8 +322,8 @@ const RegisterEntreprise = () => {
               <FileText size={20} style={iconStyle} />
               <input
                 type="text"
-                name="numero_registre_commerce"
-                value={formData.numero_registre_commerce}
+                name="numero_registre"
+                value={formData.numero_registre}
                 onChange={handleChange}
                 style={inputStyle}
                 onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
@@ -349,7 +351,6 @@ const RegisterEntreprise = () => {
             </div>
           </div>
 
-          {/* SECTION: Localisation */}
           <h3 style={sectionTitleStyle}>Localisation</h3>
 
           {/* Adresse */}
@@ -364,21 +365,6 @@ const RegisterEntreprise = () => {
               onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
               onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
               placeholder="Adresse du siège social"
-            />
-          </div>
-
-          {/* Ville */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Ville</label>
-            <input
-              type="text"
-              name="ville"
-              value={formData.ville}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ville"
             />
           </div>
 
@@ -403,58 +389,6 @@ const RegisterEntreprise = () => {
             </div>
           </div>
 
-          {/* SECTION: Personne de contact */}
-          <h3 style={sectionTitleStyle}>Personne de contact</h3>
-
-          {/* Nom contact */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Nom *</label>
-            <div style={inputContainerStyle}>
-              <User size={20} style={iconStyle} />
-              <input
-                type="text"
-                name="contact_nom"
-                required
-                value={formData.contact_nom}
-                onChange={handleChange}
-                style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="Nom"
-              />
-            </div>
-          </div>
-
-          {/* Prénom contact */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Prénom</label>
-            <input
-              type="text"
-              name="contact_prenom"
-              value={formData.contact_prenom}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Prénom"
-            />
-          </div>
-
-          {/* Fonction */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Fonction</label>
-            <input
-              type="text"
-              name="contact_fonction"
-              value={formData.contact_fonction}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ex: Directeur Général"
-            />
-          </div>
-
           {/* Téléphone */}
           <div style={formGroupStyle}>
             <label style={labelStyle}>Téléphone *</label>
@@ -474,7 +408,57 @@ const RegisterEntreprise = () => {
             </div>
           </div>
 
-          {/* SECTION: Compte */}
+          <h3 style={sectionTitleStyle}>Personne de contact</h3>
+
+          {/* Nom contact */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Nom *</label>
+            <div style={inputContainerStyle}>
+              <User size={20} style={iconStyle} />
+              <input
+                type="text"
+                name="nom_contact"
+                required
+                value={formData.nom_contact}
+                onChange={handleChange}
+                style={inputStyle}
+                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+                placeholder="Nom"
+              />
+            </div>
+          </div>
+
+          {/* Prénom contact */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Prénom</label>
+            <input
+              type="text"
+              name="prenom_contact"
+              value={formData.prenom_contact}
+              onChange={handleChange}
+              style={{...inputStyle, paddingLeft: '1rem'}}
+              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
+              placeholder="Prénom"
+            />
+          </div>
+
+          {/* Fonction */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Fonction</label>
+            <input
+              type="text"
+              name="fonction_contact"
+              value={formData.fonction_contact}
+              onChange={handleChange}
+              style={{...inputStyle, paddingLeft: '1rem'}}
+              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
+              placeholder="Ex: Directeur Général"
+            />
+          </div>
+
           <h3 style={sectionTitleStyle}>Informations de connexion</h3>
 
           {/* Email */}
@@ -513,9 +497,6 @@ const RegisterEntreprise = () => {
                 placeholder="Min. 8 caractères"
               />
             </div>
-            <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.25rem' }}>
-              Au moins 8 caractères, 1 majuscule et 1 chiffre
-            </p>
           </div>
 
           {/* Confirmer mot de passe */}
@@ -537,7 +518,6 @@ const RegisterEntreprise = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
@@ -564,7 +544,6 @@ const RegisterEntreprise = () => {
           </button>
         </form>
 
-        {/* Login Link */}
         <div style={linkStyle}>
           <p style={{ fontSize: '0.875rem', margin: 0 }}>
             Vous avez déjà un compte ?{' '}

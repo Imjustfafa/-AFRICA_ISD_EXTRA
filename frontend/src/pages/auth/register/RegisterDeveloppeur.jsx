@@ -1,4 +1,4 @@
-// src/pages/auth/register/RegisterDeveloppeur.jsx
+// src/pages/auth/register/RegisterDeveloppeur.jsx - CONFORME AU BACKEND
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Code2, Mail, Lock, Phone, MapPin, Loader2, User, Github, Globe } from 'lucide-react';
@@ -8,62 +8,38 @@ const RegisterDeveloppeur = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  
   const [formData, setFormData] = useState({
+    // Compte
     email: '',
     mot_de_passe: '',
     confirmPassword: '',
+    
+    // UtilisateurDeveloppeur
     nom: '',
     prenom: '',
-    telephone: '',
-    pays: 'BEN',
+    nom_projet: '',
+    type_projet: '',
     entreprise: '',
-    poste: '',
+    pays: 'BEN',
     site_web: '',
-    github_username: '',
-    linkedin_url: '',
-    domaine_specialisation: '',
-    langages_programmation: [],
-    experience_api: '',
-    projet_description: '',
+    github: '',
+    telephone: '',
   });
 
-  const langagesProgrammation = [
-    'Python',
-    'JavaScript',
-    'TypeScript',
-    'Java',
-    'PHP',
-    'C#',
-    'Go',
-    'Ruby',
-    'Swift',
-    'Kotlin',
-    'Autre',
-  ];
-
-  const niveauxExperience = [
-    'Débutant (< 1 an)',
-    'Intermédiaire (1-3 ans)',
-    'Avancé (3-5 ans)',
-    'Expert (5+ ans)',
+  // ✅ CONFORME AU BACKEND - Valeurs acceptées par le validator
+  const typesProjets = [
+    { value: 'startup', label: 'Startup' },
+    { value: 'personnel', label: 'Projet Personnel' },
+    { value: 'recherche', label: 'Recherche / Académique' },
+    { value: 'entreprise', label: 'Entreprise' },
   ];
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    
-    if (type === 'checkbox') {
-      setFormData(prev => ({
-        ...prev,
-        langages_programmation: checked
-          ? [...prev.langages_programmation, value]
-          : prev.langages_programmation.filter(lang => lang !== value)
-      }));
-    } else {
-      setFormData({
-        ...formData,
-        [name]: value,
-      });
-    }
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
     setError('');
   };
 
@@ -71,6 +47,7 @@ const RegisterDeveloppeur = () => {
     e.preventDefault();
     setError('');
 
+    // Validations côté client
     if (formData.mot_de_passe !== formData.confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -81,27 +58,29 @@ const RegisterDeveloppeur = () => {
       return;
     }
 
-    if (formData.langages_programmation.length === 0) {
-      setError('Veuillez sélectionner au moins un langage de programmation');
-      return;
-    }
-
     setLoading(true);
 
     try {
+      // ✅ Retirer confirmPassword avant l'envoi
       const { confirmPassword, ...userData } = formData;
+      
+      // ✅ Appel au service
       await authService.registerDeveloppeur(userData);
       
+      // ✅ Succès - Redirection
       navigate('/login', { 
         state: { 
-          message: 'Inscription réussie ! Vous pouvez maintenant vous connecter et générer vos clés API.' 
+          message: 'Inscription réussie ! Connectez-vous pour accéder à vos clés API.' 
         } 
       });
+      
     } catch (err) {
-      setError(
-        err.response?.data?.detail || 
-        'Une erreur est survenue lors de l\'inscription'
-      );
+      // ✅ Affichage de l'erreur
+      setError(err.message || 'Une erreur est survenue lors de l\'inscription');
+      
+      // Scroll vers le haut pour voir l'erreur
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
     } finally {
       setLoading(false);
     }
@@ -123,7 +102,7 @@ const RegisterDeveloppeur = () => {
     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
     padding: '3rem',
     width: '100%',
-    maxWidth: '700px',
+    maxWidth: '600px',
     maxHeight: '90vh',
     overflowY: 'auto',
   };
@@ -207,47 +186,17 @@ const RegisterDeveloppeur = () => {
     boxShadow: '0 0 0 3px rgba(251, 156, 8, 0.1)',
   };
 
+  const chevronDownSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E";
+
   const selectStyle = {
     ...inputStyle,
     paddingLeft: '1rem',
     appearance: 'none',
-    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
+    backgroundImage: `url("${chevronDownSvg}")`,
     backgroundRepeat: 'no-repeat',
     backgroundPosition: 'right 0.75rem center',
     backgroundSize: '1.5rem',
     paddingRight: '3rem',
-  };
-
-  const checkboxGridStyle = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(3, 1fr)',
-    gap: '0.75rem',
-  };
-
-  const checkboxLabelStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    cursor: 'pointer',
-  };
-
-  const checkboxStyle = {
-    width: '1.125rem',
-    height: '1.125rem',
-    accentColor: '#fb9c08',
-    cursor: 'pointer',
-  };
-
-  const textareaStyle = {
-    width: '100%',
-    padding: '0.75rem 1rem',
-    border: '2px solid #e5e7eb',
-    borderRadius: '0.75rem',
-    fontSize: '1rem',
-    transition: 'all 0.2s',
-    boxSizing: 'border-box',
-    resize: 'vertical',
-    minHeight: '100px',
   };
 
   const buttonStyle = {
@@ -272,10 +221,17 @@ const RegisterDeveloppeur = () => {
 
   const errorStyle = {
     background: '#fee2e2',
-    border: '1px solid #fecaca',
+    border: '2px solid #dc2626',
     borderRadius: '0.75rem',
     padding: '1rem',
     marginBottom: '1.5rem',
+  };
+
+  const errorTextStyle = {
+    color: '#dc2626',
+    fontSize: '0.9rem',
+    margin: 0,
+    fontWeight: '500',
   };
 
   const linkStyle = {
@@ -287,25 +243,21 @@ const RegisterDeveloppeur = () => {
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
-        {/* Header */}
         <div style={headerStyle}>
           <div style={iconContainerStyle}>
             <Code2 size={40} color="white" />
           </div>
           <h2 style={titleStyle}>Développeur</h2>
-          <p style={subtitleStyle}>Accédez à notre API et intégrez nos données</p>
+          <p style={subtitleStyle}>Accédez à notre API</p>
         </div>
 
-        {/* Error Message */}
         {error && (
           <div style={errorStyle}>
-            <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0 }}>{error}</p>
+            <p style={errorTextStyle}>❌ {error}</p>
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
-          {/* SECTION: Informations personnelles */}
           <h3 style={sectionTitleStyle}>Informations personnelles</h3>
 
           {/* Nom */}
@@ -381,12 +333,11 @@ const RegisterDeveloppeur = () => {
 
           {/* Pays */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Pays *</label>
+            <label style={labelStyle}>Pays</label>
             <div style={inputContainerStyle}>
               <MapPin size={20} style={iconStyle} />
               <select
                 name="pays"
-                required
                 value={formData.pays}
                 onChange={handleChange}
                 style={selectStyle}
@@ -400,7 +351,6 @@ const RegisterDeveloppeur = () => {
             </div>
           </div>
 
-          {/* SECTION: Informations professionnelles */}
           <h3 style={sectionTitleStyle}>Informations professionnelles</h3>
 
           {/* Entreprise */}
@@ -418,19 +368,39 @@ const RegisterDeveloppeur = () => {
             />
           </div>
 
-          {/* Poste */}
+          <h3 style={sectionTitleStyle}>Votre projet</h3>
+
+          {/* Nom projet */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Poste / Titre</label>
+            <label style={labelStyle}>Nom du projet</label>
             <input
               type="text"
-              name="poste"
-              value={formData.poste}
+              name="nom_projet"
+              value={formData.nom_projet}
               onChange={handleChange}
               style={{...inputStyle, paddingLeft: '1rem'}}
               onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
               onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ex: Développeur Full Stack"
+              placeholder="Ex: MonApp Analytics"
             />
+          </div>
+
+          {/* Type projet - ✅ CORRIGÉ */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Type de projet</label>
+            <select
+              name="type_projet"
+              value={formData.type_projet}
+              onChange={handleChange}
+              style={selectStyle}
+            >
+              <option value="">Sélectionnez un type</option>
+              {typesProjets.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Site web */}
@@ -453,108 +423,22 @@ const RegisterDeveloppeur = () => {
 
           {/* GitHub */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Nom d'utilisateur GitHub</label>
+            <label style={labelStyle}>GitHub</label>
             <div style={inputContainerStyle}>
               <Github size={20} style={iconStyle} />
               <input
-                type="text"
-                name="github_username"
-                value={formData.github_username}
+                type="url"
+                name="github"
+                value={formData.github}
                 onChange={handleChange}
                 style={inputStyle}
                 onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
                 onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="username"
+                placeholder="https://github.com/username"
               />
             </div>
           </div>
 
-          {/* LinkedIn */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Profil LinkedIn</label>
-            <input
-              type="url"
-              name="linkedin_url"
-              value={formData.linkedin_url}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="https://linkedin.com/in/username"
-            />
-          </div>
-
-          {/* SECTION: Compétences techniques */}
-          <h3 style={sectionTitleStyle}>Compétences techniques</h3>
-
-          {/* Langages de programmation */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Langages de programmation * (au moins 1)</label>
-            <div style={checkboxGridStyle}>
-              {langagesProgrammation.map((langage) => (
-                <label key={langage} style={checkboxLabelStyle}>
-                  <input
-                    type="checkbox"
-                    name="langages_programmation"
-                    value={langage}
-                    checked={formData.langages_programmation.includes(langage)}
-                    onChange={handleChange}
-                    style={checkboxStyle}
-                  />
-                  <span style={{ fontSize: '0.875rem', color: '#374151' }}>{langage}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Domaine de spécialisation */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Domaine de spécialisation</label>
-            <input
-              type="text"
-              name="domaine_specialisation"
-              value={formData.domaine_specialisation}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ex: Data Science, Web Development"
-            />
-          </div>
-
-          {/* Expérience API */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Expérience avec les API *</label>
-            <select
-              name="experience_api"
-              required
-              value={formData.experience_api}
-              onChange={handleChange}
-              style={selectStyle}
-            >
-              <option value="">Sélectionnez votre niveau</option>
-              {niveauxExperience.map((niveau) => (
-                <option key={niveau} value={niveau}>{niveau}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* SECTION: Votre projet */}
-          <h3 style={sectionTitleStyle}>Votre projet</h3>
-
-          {/* Description du projet */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Décrivez brièvement votre projet</label>
-            <textarea
-              name="projet_description"
-              value={formData.projet_description}
-              onChange={handleChange}
-              style={textareaStyle}
-              placeholder="Comment comptez-vous utiliser notre API ? Quel type d'application développez-vous ?"
-            />
-          </div>
-
-          {/* SECTION: Compte */}
           <h3 style={sectionTitleStyle}>Informations de connexion</h3>
 
           {/* Mot de passe */}
@@ -574,9 +458,6 @@ const RegisterDeveloppeur = () => {
                 placeholder="Min. 8 caractères"
               />
             </div>
-            <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.25rem' }}>
-              Au moins 8 caractères, 1 majuscule et 1 chiffre
-            </p>
           </div>
 
           {/* Confirmer mot de passe */}
@@ -598,7 +479,6 @@ const RegisterDeveloppeur = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
@@ -625,7 +505,6 @@ const RegisterDeveloppeur = () => {
           </button>
         </form>
 
-        {/* Login Link */}
         <div style={linkStyle}>
           <p style={{ fontSize: '0.875rem', margin: 0 }}>
             Vous avez déjà un compte ?{' '}

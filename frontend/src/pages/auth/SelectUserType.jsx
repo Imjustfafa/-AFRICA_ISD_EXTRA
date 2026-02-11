@@ -26,7 +26,7 @@ const SelectUserType = () => {
     },
     {
       id: 'gouvernement',
-      title: 'Gouvernement',
+      title: 'Services Publics',
       subtitle: 'Solutions B2G',
       icon: Landmark,
       description: 'Rapports stratégiques et veille économique',

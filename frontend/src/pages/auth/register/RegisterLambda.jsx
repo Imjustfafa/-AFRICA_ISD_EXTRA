@@ -30,6 +30,7 @@ const RegisterLambda = () => {
     e.preventDefault();
     setError('');
 
+    // Validation
     if (formData.mot_de_passe !== formData.confirmPassword) {
       setError('Les mots de passe ne correspondent pas');
       return;
@@ -43,25 +44,51 @@ const RegisterLambda = () => {
     setLoading(true);
 
     try {
+      // Retirer confirmPassword avant d'envoyer au backend
       const { confirmPassword, ...userData } = formData;
+      
+      console.log('📤 Données envoyées:', userData);
+      
       await authService.registerLambda(userData);
       
+      // Redirection vers login avec message de succès
       navigate('/login', { 
         state: { 
           message: 'Inscription réussie ! Vous pouvez maintenant vous connecter.' 
         } 
       });
     } catch (err) {
-      setError(
-        err.response?.data?.detail || 
-        'Une erreur est survenue lors de l\'inscription'
-      );
+      console.error('❌ Erreur complète:', err);
+      
+      // Meilleure gestion des erreurs
+      let errorMessage = 'Une erreur est survenue lors de l\'inscription';
+      
+      if (err.response?.data?.detail) {
+        const detail = err.response.data.detail;
+        
+        // Si detail est un tableau (erreurs de validation FastAPI)
+        if (Array.isArray(detail)) {
+          errorMessage = detail.map(e => `${e.loc[1]}: ${e.msg}`).join(', ');
+        } 
+        // Si detail est un objet
+        else if (typeof detail === 'object') {
+          errorMessage = JSON.stringify(detail);
+        }
+        // Si detail est une string
+        else {
+          errorMessage = detail;
+        }
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  // Styles
+  // Styles (identiques à avant)
   const containerStyle = {
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
@@ -108,8 +135,16 @@ const RegisterLambda = () => {
     fontSize: '1rem',
   };
 
-  const formGroupStyle = {
+  const errorStyle = {
+    background: '#fee2e2',
+    border: '1px solid #fecaca',
+    borderRadius: '0.75rem',
+    padding: '1rem',
     marginBottom: '1.5rem',
+  };
+
+  const formGroupStyle = {
+    marginBottom: '1.25rem',
   };
 
   const labelStyle = {
@@ -151,6 +186,7 @@ const RegisterLambda = () => {
 
   const selectStyle = {
     ...inputStyle,
+    paddingLeft: '3rem',
     appearance: 'none',
     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
     backgroundRepeat: 'no-repeat',
@@ -178,14 +214,6 @@ const RegisterLambda = () => {
     boxShadow: '0 4px 12px rgba(251, 156, 8, 0.3)',
   };
 
-  const errorStyle = {
-    background: '#fee2e2',
-    border: '1px solid #fecaca',
-    borderRadius: '0.75rem',
-    padding: '1rem',
-    marginBottom: '1.5rem',
-  };
-
   const linkStyle = {
     textAlign: 'center',
     marginTop: '1.5rem',
@@ -201,13 +229,15 @@ const RegisterLambda = () => {
             <User size={40} color="white" />
           </div>
           <h2 style={titleStyle}>Utilisateur</h2>
-          <p style={subtitleStyle}>Créez votre compte gratuit</p>
+          <p style={subtitleStyle}>Créez votre compte personnel</p>
         </div>
 
         {/* Error Message */}
         {error && (
           <div style={errorStyle}>
-            <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0 }}>{error}</p>
+            <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0, whiteSpace: 'pre-wrap' }}>
+              {error}
+            </p>
           </div>
         )}
 
@@ -240,9 +270,9 @@ const RegisterLambda = () => {
               name="prenom"
               value={formData.prenom}
               onChange={handleChange}
-              style={inputStyle}
+              style={{...inputStyle, paddingLeft: '1rem'}}
               onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
               placeholder="Votre prénom"
             />
           </div>
@@ -286,11 +316,12 @@ const RegisterLambda = () => {
 
           {/* Pays */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Pays</label>
+            <label style={labelStyle}>Pays *</label>
             <div style={inputContainerStyle}>
               <MapPin size={20} style={iconStyle} />
               <select
                 name="pays"
+                required
                 value={formData.pays}
                 onChange={handleChange}
                 style={selectStyle}

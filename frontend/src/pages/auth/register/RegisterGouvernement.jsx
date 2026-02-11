@@ -1,40 +1,32 @@
-// src/pages/auth/register/RegisterGouvernement.jsx
+// src/pages/auth/register/RegisterGouvernement.jsx - CORRIGÉ SELON BDD
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Landmark, Mail, Lock, Phone, MapPin, Loader2, Upload, FileText, User, X } from 'lucide-react';
+import { Landmark, Mail, Lock, Phone, MapPin, Loader2, User } from 'lucide-react';
 import authService from '../../../services/auth.service';
 
 const RegisterGouvernement = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [uploadedFile, setUploadedFile] = useState(null);
+  
+  // ✅ CHAMPS CORRECTS SELON models.py
   const [formData, setFormData] = useState({
+    // Compte
     email: '',
     mot_de_passe: '',
     confirmPassword: '',
-    nom_institution: '',
-    type_institution: '',
-    ministere: '',
-    departement: '',
-    adresse: '',
-    ville: '',
-    pays: 'BEN',
-    telephone: '',
-    contact_nom: '',
-    contact_prenom: '',
-    contact_fonction: '',
-    contact_email: '',
+    
+    // UtilisateurGouvernement (selon models.py)
+    ministere: '',              // ✅ String(200), required
+    departement: '',            // ✅ String(200), optional
+    nom_responsable: '',        // ✅ String(100), required
+    prenom_responsable: '',     // ✅ String(100), optional
+    fonction: '',               // ✅ String(150), required
+    pays: 'BEN',                // ✅ String(50), required
+    telephone: '',              // ✅ String(20), optional
+    telephone_bureau: '',       // ✅ String(20), optional
+    adresse_bureau: '',         // ✅ Text, optional
   });
-
-  const typesInstitution = [
-    'Ministère',
-    'Direction Générale',
-    'Agence Gouvernementale',
-    'Institution Publique',
-    'Collectivité Territoriale',
-    'Autre',
-  ];
 
   const handleChange = (e) => {
     setFormData({
@@ -42,29 +34,6 @@ const RegisterGouvernement = () => {
       [e.target.name]: e.target.value,
     });
     setError('');
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
-      if (!allowedTypes.includes(file.type)) {
-        setError('Format non autorisé. Utilisez PDF, JPG ou PNG.');
-        return;
-      }
-      
-      if (file.size > 5 * 1024 * 1024) {
-        setError('Fichier trop volumineux. Maximum 5MB.');
-        return;
-      }
-      
-      setUploadedFile(file);
-      setError('');
-    }
-  };
-
-  const removeFile = () => {
-    setUploadedFile(null);
   };
 
   const handleSubmit = async (e) => {
@@ -81,28 +50,15 @@ const RegisterGouvernement = () => {
       return;
     }
 
-    if (!uploadedFile) {
-      setError('Veuillez joindre un document justificatif');
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const submitData = new FormData();
       const { confirmPassword, ...userData } = formData;
-      
-      Object.keys(userData).forEach(key => {
-        submitData.append(key, userData[key]);
-      });
-      
-      submitData.append('document_justificatif', uploadedFile);
-      
-      await authService.registerGouvernement(submitData);
+      await authService.registerGouvernement(userData);
       
       navigate('/login', { 
         state: { 
-          message: 'Inscription réussie ! Votre compte est en attente de validation par un administrateur.' 
+          message: 'Inscription réussie ! Votre compte sera validé sous 48h.' 
         } 
       });
     } catch (err) {
@@ -115,7 +71,7 @@ const RegisterGouvernement = () => {
     }
   };
 
-  // Styles
+  // Styles (identiques aux autres formulaires)
   const containerStyle = {
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
@@ -131,7 +87,7 @@ const RegisterGouvernement = () => {
     boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
     padding: '3rem',
     width: '100%',
-    maxWidth: '700px',
+    maxWidth: '600px',
     maxHeight: '90vh',
     overflowY: 'auto',
   };
@@ -234,24 +190,16 @@ const RegisterGouvernement = () => {
     paddingRight: '3rem',
   };
 
-  const uploadAreaStyle = {
-    border: '2px dashed #d1d5db',
+  const textareaStyle = {
+    width: '100%',
+    padding: '0.75rem 1rem',
+    border: '2px solid #e5e7eb',
     borderRadius: '0.75rem',
-    padding: '2rem',
-    textAlign: 'center',
-    background: '#f9fafb',
-    cursor: 'pointer',
+    fontSize: '1rem',
     transition: 'all 0.2s',
-  };
-
-  const fileDisplayStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '1rem',
-    background: '#d1fae5',
-    border: '1px solid #86efac',
-    borderRadius: '0.75rem',
+    boxSizing: 'border-box',
+    resize: 'vertical',
+    minHeight: '80px',
   };
 
   const buttonStyle = {
@@ -291,42 +239,38 @@ const RegisterGouvernement = () => {
   return (
     <div style={containerStyle}>
       <div style={cardStyle}>
-        {/* Header */}
         <div style={headerStyle}>
           <div style={iconContainerStyle}>
             <Landmark size={40} color="white" />
           </div>
-          <h2 style={titleStyle}>Gouvernement</h2>
-          <p style={subtitleStyle}>Créez votre compte institutionnel B2G</p>
+          <h2 style={titleStyle}>Services Publics</h2>
+          <p style={subtitleStyle}>Créez votre compte institutionnel</p>
           <div style={warningStyle}>
             <p style={{ fontSize: '0.875rem', color: '#92400e', margin: 0 }}>
-              ⚠️ Votre compte sera validé par un administrateur sous 48h
+              ⚠️ Validation sous 48h par un administrateur
             </p>
           </div>
         </div>
 
-        {/* Error Message */}
         {error && (
           <div style={errorStyle}>
             <p style={{ color: '#dc2626', fontSize: '0.875rem', margin: 0 }}>{error}</p>
           </div>
         )}
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
-          {/* SECTION: Informations Institution */}
-          <h3 style={sectionTitleStyle}>Informations de l'institution</h3>
+          <h3 style={sectionTitleStyle}>Institution</h3>
 
-          {/* Nom institution */}
+          {/* Ministère */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Nom de l'institution *</label>
+            <label style={labelStyle}>Ministère / Institution *</label>
             <div style={inputContainerStyle}>
               <Landmark size={20} style={iconStyle} />
               <input
                 type="text"
-                name="nom_institution"
+                name="ministere"
                 required
-                value={formData.nom_institution}
+                value={formData.ministere}
                 onChange={handleChange}
                 style={inputStyle}
                 onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
@@ -336,41 +280,9 @@ const RegisterGouvernement = () => {
             </div>
           </div>
 
-          {/* Type institution */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Type d'institution *</label>
-            <select
-              name="type_institution"
-              required
-              value={formData.type_institution}
-              onChange={handleChange}
-              style={selectStyle}
-            >
-              <option value="">Sélectionnez un type</option>
-              {typesInstitution.map((type) => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Ministère */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Ministère de tutelle</label>
-            <input
-              type="text"
-              name="ministere"
-              value={formData.ministere}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Si applicable"
-            />
-          </div>
-
           {/* Département */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Département/Service</label>
+            <label style={labelStyle}>Département / Service</label>
             <input
               type="text"
               name="departement"
@@ -383,40 +295,116 @@ const RegisterGouvernement = () => {
             />
           </div>
 
-          {/* SECTION: Localisation */}
+          <h3 style={sectionTitleStyle}>Responsable</h3>
+
+          {/* Nom responsable */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Nom *</label>
+            <div style={inputContainerStyle}>
+              <User size={20} style={iconStyle} />
+              <input
+                type="text"
+                name="nom_responsable"
+                required
+                value={formData.nom_responsable}
+                onChange={handleChange}
+                style={inputStyle}
+                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+                placeholder="Nom"
+              />
+            </div>
+          </div>
+
+          {/* Prénom responsable */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Prénom</label>
+            <input
+              type="text"
+              name="prenom_responsable"
+              value={formData.prenom_responsable}
+              onChange={handleChange}
+              style={{...inputStyle, paddingLeft: '1rem'}}
+              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
+              placeholder="Prénom"
+            />
+          </div>
+
+          {/* Fonction */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Fonction *</label>
+            <input
+              type="text"
+              name="fonction"
+              required
+              value={formData.fonction}
+              onChange={handleChange}
+              style={{...inputStyle, paddingLeft: '1rem'}}
+              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
+              placeholder="Ex: Directeur des Études"
+            />
+          </div>
+
+          <h3 style={sectionTitleStyle}>Contact</h3>
+
+          {/* Email */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Email institutionnel *</label>
+            <div style={inputContainerStyle}>
+              <Mail size={20} style={iconStyle} />
+              <input
+                type="email"
+                name="email"
+                required
+                value={formData.email}
+                onChange={handleChange}
+                style={inputStyle}
+                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+                placeholder="nom@institution.gov"
+              />
+            </div>
+          </div>
+
+          {/* Téléphone */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Téléphone</label>
+            <div style={inputContainerStyle}>
+              <Phone size={20} style={iconStyle} />
+              <input
+                type="tel"
+                name="telephone"
+                value={formData.telephone}
+                onChange={handleChange}
+                style={inputStyle}
+                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+                placeholder="+229 XX XX XX XX"
+              />
+            </div>
+          </div>
+
+          {/* Téléphone bureau */}
+          <div style={formGroupStyle}>
+            <label style={labelStyle}>Téléphone bureau</label>
+            <div style={inputContainerStyle}>
+              <Phone size={20} style={iconStyle} />
+              <input
+                type="tel"
+                name="telephone_bureau"
+                value={formData.telephone_bureau}
+                onChange={handleChange}
+                style={inputStyle}
+                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
+                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
+                placeholder="+229 XX XX XX XX"
+              />
+            </div>
+          </div>
+
           <h3 style={sectionTitleStyle}>Localisation</h3>
-
-          {/* Adresse */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Adresse complète *</label>
-            <input
-              type="text"
-              name="adresse"
-              required
-              value={formData.adresse}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Adresse du siège"
-            />
-          </div>
-
-          {/* Ville */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Ville *</label>
-            <input
-              type="text"
-              name="ville"
-              required
-              value={formData.ville}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ville"
-            />
-          </div>
 
           {/* Pays */}
           <div style={formGroupStyle}>
@@ -439,171 +427,19 @@ const RegisterGouvernement = () => {
             </div>
           </div>
 
-          {/* Téléphone */}
+          {/* Adresse bureau */}
           <div style={formGroupStyle}>
-            <label style={labelStyle}>Téléphone principal *</label>
-            <div style={inputContainerStyle}>
-              <Phone size={20} style={iconStyle} />
-              <input
-                type="tel"
-                name="telephone"
-                required
-                value={formData.telephone}
-                onChange={handleChange}
-                style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="+229 XX XX XX XX"
-              />
-            </div>
-          </div>
-
-          {/* SECTION: Personne de contact */}
-          <h3 style={sectionTitleStyle}>Personne de contact</h3>
-
-          {/* Nom contact */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Nom *</label>
-            <div style={inputContainerStyle}>
-              <User size={20} style={iconStyle} />
-              <input
-                type="text"
-                name="contact_nom"
-                required
-                value={formData.contact_nom}
-                onChange={handleChange}
-                style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="Nom"
-              />
-            </div>
-          </div>
-
-          {/* Prénom contact */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Prénom</label>
-            <input
-              type="text"
-              name="contact_prenom"
-              value={formData.contact_prenom}
+            <label style={labelStyle}>Adresse du bureau</label>
+            <textarea
+              name="adresse_bureau"
+              value={formData.adresse_bureau}
               onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Prénom"
+              style={textareaStyle}
+              placeholder="Adresse complète du bureau"
             />
           </div>
 
-          {/* Fonction */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Fonction *</label>
-            <input
-              type="text"
-              name="contact_fonction"
-              required
-              value={formData.contact_fonction}
-              onChange={handleChange}
-              style={{...inputStyle, paddingLeft: '1rem'}}
-              onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-              onBlur={(e) => Object.assign(e.target.style, {...inputStyle, paddingLeft: '1rem'})}
-              placeholder="Ex: Directeur des Études"
-            />
-          </div>
-
-          {/* Email contact */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Email professionnel</label>
-            <div style={inputContainerStyle}>
-              <Mail size={20} style={iconStyle} />
-              <input
-                type="email"
-                name="contact_email"
-                value={formData.contact_email}
-                onChange={handleChange}
-                style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="contact@institution.gov"
-              />
-            </div>
-          </div>
-
-          {/* SECTION: Document justificatif */}
-          <h3 style={sectionTitleStyle}>Document justificatif</h3>
-
-          <div style={formGroupStyle}>
-            <p style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.75rem' }}>
-              Joignez un document officiel (lettre de mission, carte professionnelle, etc.)
-            </p>
-            
-            {!uploadedFile ? (
-              <label style={uploadAreaStyle}>
-                <input
-                  type="file"
-                  style={{ display: 'none' }}
-                  accept=".pdf,.jpg,.jpeg,.png"
-                  onChange={handleFileChange}
-                />
-                <Upload size={40} color="#9ca3af" style={{ margin: '0 auto 1rem' }} />
-                <p style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.5rem' }}>
-                  <strong>Cliquez pour télécharger</strong> ou glissez-déposez
-                </p>
-                <p style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
-                  PDF, JPG ou PNG (MAX. 5MB)
-                </p>
-              </label>
-            ) : (
-              <div style={fileDisplayStyle}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <FileText size={32} color="#059669" />
-                  <div>
-                    <p style={{ fontSize: '0.875rem', fontWeight: '600', color: '#065f46', margin: 0 }}>
-                      {uploadedFile.name}
-                    </p>
-                    <p style={{ fontSize: '0.75rem', color: '#059669', margin: 0 }}>
-                      {(uploadedFile.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={removeFile}
-                  style={{
-                    padding: '0.5rem',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    borderRadius: '0.5rem',
-                  }}
-                >
-                  <X size={20} color="#059669" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* SECTION: Compte */}
           <h3 style={sectionTitleStyle}>Informations de connexion</h3>
-
-          {/* Email */}
-          <div style={formGroupStyle}>
-            <label style={labelStyle}>Email institutionnel *</label>
-            <div style={inputContainerStyle}>
-              <Mail size={20} style={iconStyle} />
-              <input
-                type="email"
-                name="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                style={inputStyle}
-                onFocus={(e) => Object.assign(e.target.style, inputFocusStyle)}
-                onBlur={(e) => Object.assign(e.target.style, inputStyle)}
-                placeholder="nom@institution.gov"
-              />
-            </div>
-          </div>
 
           {/* Mot de passe */}
           <div style={formGroupStyle}>
@@ -643,7 +479,6 @@ const RegisterGouvernement = () => {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
@@ -668,13 +503,8 @@ const RegisterGouvernement = () => {
               <span>Soumettre ma demande</span>
             )}
           </button>
-
-          <p style={{ fontSize: '0.75rem', textAlign: 'center', color: '#6b7280', marginTop: '1rem' }}>
-            En créant un compte, vous acceptez nos conditions d'utilisation
-          </p>
         </form>
 
-        {/* Login Link */}
         <div style={linkStyle}>
           <p style={{ fontSize: '0.875rem', margin: 0 }}>
             Vous avez déjà un compte ?{' '}

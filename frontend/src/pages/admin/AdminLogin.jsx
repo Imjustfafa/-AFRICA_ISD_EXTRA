@@ -1,8 +1,9 @@
-// src/pages/admin/AdminLogin.jsx
+// src/pages/auth/AdminLogin.jsx
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Loader2, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Shield, Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
 import authService from '../../services/auth.service';
+import './AdminLogin.css';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -12,6 +13,24 @@ const AdminLogin = () => {
     email: '',
     password: '',
   });
+
+  // 🔑 FONCTION POUR DÉCODER LE JWT
+  const decodeJWT = (token) => {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (error) {
+      console.error('❌ Erreur décodage JWT:', error);
+      return null;
+    }
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -27,139 +46,182 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const response = await authService.adminLogin(formData.email, formData.password);
-      
-      // Rediriger selon le type d'admin
-      if (response.user_type === 'super_admin') {
-        navigate('/admin/dashboard');
-      } else if (response.user_type === 'sous_admin') {
-        // Rediriger vers le dashboard du module spécifique
-        navigate(`/admin/sous-admin/${response.module}`);
-      } else {
-        navigate('/admin/dashboard');
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.detail || 
-        'Email ou mot de passe incorrect'
+      // 🔐 ÉTAPE 1 : Connexion admin
+      console.log('🔐 Tentative de connexion admin...');
+      const loginResponse = await authService.adminLogin(
+        formData.email, 
+        formData.password
       );
+      console.log('✅ Connexion réussie:', loginResponse);
+
+      // 🔍 ÉTAPE 2 : Décoder le JWT pour récupérer les infos
+      const decodedToken = decodeJWT(loginResponse.access_token);
+      console.log('🔓 JWT décodé:', decodedToken);
+
+      if (!decodedToken) {
+        throw new Error('Impossible de décoder le token');
+      }
+
+      // 📦 Stocker les infos admin dans localStorage
+      localStorage.setItem('admin_niveau', decodedToken.niveau);
+      localStorage.setItem('admin_email', decodedToken.email);
+      
+      // Si module_assigne existe dans le token (pour sous-admin)
+      if (decodedToken.module) {
+        localStorage.setItem('admin_module', decodedToken.module);
+      }
+
+      // 🚀 ÉTAPE 3 : Redirection selon le niveau
+      if (decodedToken.niveau === 'super_admin') {
+        console.log('🚀 Redirection super_admin vers /admin/dashboard');
+        navigate('/admin/dashboard', { replace: true });
+      } else if (decodedToken.niveau === 'sous_admin') {
+        const module = decodedToken.module || 'extraction';
+        console.log(`🚀 Redirection sous_admin vers /admin/${module}/dashboard`);
+        navigate(`/admin/${module}/dashboard`, { replace: true });
+      } else {
+        throw new Error('Niveau admin inconnu');
+      }
+      
+    } catch (err) {
+      // 🔴 GESTION DES ERREURS
+      console.error('❌ Erreur de connexion:', err);
+      console.error('❌ Détails:', err.response?.data);
+      
+      let errorMessage = 'Identifiants incorrects';
+      
+      if (err.response?.data?.detail) {
+        if (typeof err.response.data.detail === 'string') {
+          errorMessage = err.response.data.detail;
+        } else if (Array.isArray(err.response.data.detail)) {
+          errorMessage = err.response.data.detail
+            .map(e => `${e.loc[e.loc.length - 1]}: ${e.msg}`)
+            .join(', ');
+        }
+      } else if (err.message) {
+        errorMessage = err.message;
+      }
+      
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#172243] via-[#1a2951] to-[#0d1321] flex items-center justify-center p-4">
-      <div className="max-w-md w-full">
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-8 border-t-4 border-[#fb9c08]">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex p-3 rounded-xl bg-gradient-to-br from-[#fb9c08] to-[#fd8c00] mb-4">
-              <Shield className="w-8 h-8 text-white" />
+    <div className="admin-login-container">
+      {/* Left Side - Branding */}
+      <div className="admin-login-left">
+        <div className="admin-branding">
+          <div className="admin-logo">
+            <Shield className="logo-icon" />
+          </div>
+          <h1 className="admin-title">ISD EXTRA AFRICA</h1>
+          <p className="admin-subtitle">Espace Administrateur</p>
+          <div className="admin-features">
+            <div className="feature-item">
+              <div className="feature-icon">🔍</div>
+              <span>Data Extraction</span>
             </div>
-            <h2 className="text-3xl font-bold text-[#172243]">Administration</h2>
-            <p className="text-gray-600 mt-2">Connexion espace administrateur</p>
+            <div className="feature-item">
+              <div className="feature-icon">✨</div>
+              <span>Data Cleaning</span>
+            </div>
+            <div className="feature-item">
+              <div className="feature-icon">📊</div>
+              <span>Analytics</span>
+            </div>
+            <div className="feature-item">
+              <div className="feature-icon">🔌</div>
+              <span>Data API</span>
+            </div>
+            <div className="feature-item">
+              <div className="feature-icon">📄</div>
+              <span>Rapports</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Side - Login Form */}
+      <div className="admin-login-right">
+        <div className="admin-login-box">
+          <div className="login-header">
+            <div className="header-icon">
+              <Shield />
+            </div>
+            <h2>Connexion Administrateur</h2>
+            <p>Accédez à votre espace de gestion</p>
           </div>
 
-          {/* Warning Badge */}
-          <div className="mb-6 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-            <p className="text-sm text-amber-800 text-center">
-              🔒 Accès réservé aux administrateurs
-            </p>
-          </div>
-
-          {/* Error Message */}
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-600 text-sm">{error}</p>
+            <div className="error-message">
+              <AlertCircle className="error-icon" />
+              <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email administrateur
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <form onSubmit={handleSubmit} className="login-form">
+            <div className="form-group">
+              <label htmlFor="email">Email</label>
+              <div className="input-wrapper">
+                <Mail className="input-icon" />
                 <input
                   type="email"
+                  id="email"
                   name="email"
-                  required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#fb9c08] focus:border-transparent"
                   placeholder="admin@isdafrik.com"
+                  required
+                  autoComplete="email"
+                  disabled={loading}
                 />
               </div>
             </div>
 
-            {/* Mot de passe */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Mot de passe
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <div className="form-group">
+              <label htmlFor="password">Mot de passe</label>
+              <div className="input-wrapper">
+                <Lock className="input-icon" />
                 <input
                   type="password"
+                  id="password"
                   name="password"
-                  required
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#fb9c08] focus:border-transparent"
-                  placeholder="Votre mot de passe"
+                  placeholder="••••••••"
+                  required
+                  autoComplete="current-password"
+                  disabled={loading}
                 />
               </div>
             </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
+            <button 
+              type="submit" 
+              className="submit-btn" 
               disabled={loading}
-              className="w-full bg-gradient-to-r from-[#fb9c08] to-[#fd8c00] hover:from-[#fd8c00] hover:to-[#fb9c08] text-white font-semibold py-3.5 rounded-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Connexion...
+                  <Loader2 className="btn-icon spinning" />
+                  Connexion en cours...
                 </>
               ) : (
                 <>
-                  <Shield className="w-5 h-5 mr-2" />
+                  <Shield className="btn-icon" />
                   Se connecter
                 </>
               )}
             </button>
           </form>
 
-          {/* Security Info */}
-          <div className="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-            <p className="text-xs text-gray-600 text-center">
-              🔐 Connexion sécurisée SSL/TLS<br />
-              Toutes les actions sont enregistrées dans les logs
+          <div className="login-footer">
+            <p className="security-notice">
+              🔒 Connexion sécurisée SSL
             </p>
           </div>
-
-          {/* Back Link */}
-          <div className="text-center mt-6 pt-4 border-t border-gray-200">
-            <Link 
-              to="/login" 
-              className="text-sm text-gray-600 hover:text-[#fb9c08] transition-colors"
-            >
-              ← Retour à la connexion utilisateur
-            </Link>
-          </div>
-        </div>
-
-        {/* Footer Info */}
-        <div className="mt-6 text-center">
-          <p className="text-sm text-gray-400">
-            En cas de problème, contactez le support technique
-          </p>
         </div>
       </div>
     </div>

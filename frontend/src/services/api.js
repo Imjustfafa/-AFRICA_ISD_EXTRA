@@ -1,12 +1,9 @@
 // src/services/api.js
 import axios from 'axios';
 
-// URL du backend depuis les variables d'environnement
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
-
 console.log('🔗 API URL configurée:', API_URL);
 
-// Créer une instance axios
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -14,17 +11,18 @@ const api = axios.create({
   },
 });
 
-// Intercepteur pour ajouter le token à chaque requête
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token') || localStorage.getItem('admin_token');
+    const token = localStorage.getItem('access_token');
     
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     
-    // Log de la requête pour debugging
-    console.log('📤 Requête:', config.method.toUpperCase(), config.url, config.data);
+    console.log('📤 Requête:', config.method.toUpperCase(), config.url);
+    if (config.data) {
+      console.log('   Données:', config.data);
+    }
     
     return config;
   },
@@ -34,17 +32,13 @@ api.interceptors.request.use(
   }
 );
 
-// Intercepteur pour gérer les réponses et erreurs
 api.interceptors.response.use(
   (response) => {
-    // Log de la réponse pour debugging
-    console.log('📥 Réponse:', response.status, response.config.url, response.data);
+    console.log('✅ Réponse:', response.status, response.config.url);
     return response;
   },
   (error) => {
-    // Log détaillé de l'erreur
     if (error.response) {
-      // Le serveur a répondu avec un code d'erreur
       console.error('❌ Erreur réponse:', {
         status: error.response.status,
         url: error.config?.url,
@@ -52,28 +46,27 @@ api.interceptors.response.use(
         headers: error.response.headers,
       });
       
-      // Si 401, déconnecter l'utilisateur
       if (error.response.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        localStorage.removeItem('access_token');
         localStorage.removeItem('user_type');
+        localStorage.removeItem('user_id');
         
-        // Ne rediriger que si on n'est pas déjà sur une page d'auth
-        if (!window.location.pathname.includes('/login') && 
-            !window.location.pathname.includes('/register') &&
-            !window.location.pathname.includes('/select-user-type')) {
+        const currentPath = window.location.pathname;
+        const isAuthPage = currentPath.includes('/login') || 
+                          currentPath.includes('/register') ||
+                          currentPath.includes('/select-user-type');
+        
+        if (!isAuthPage) {
           window.location.href = '/login';
         }
       }
     } else if (error.request) {
-      // La requête a été envoyée mais pas de réponse
       console.error('❌ Pas de réponse du serveur:', {
         url: error.config?.url,
         method: error.config?.method,
-        message: 'Le backend ne répond pas. Vérifiez qu\'il est lancé sur ' + API_URL,
+        message: 'Le backend ne répond pas. Vérifiez qu il est lancé sur ' + API_URL,
       });
     } else {
-      // Erreur lors de la configuration de la requête
       console.error('❌ Erreur configuration:', error.message);
     }
     

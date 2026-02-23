@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Building2, Landmark, Code2, LineChart } from 'lucide-react';
+import NavBar from '../../components/NavBar';
 
 const SelectUserType = () => {
   const navigate = useNavigate();
@@ -57,7 +58,7 @@ const SelectUserType = () => {
     }, 300);
   };
 
-  // Styles
+  // ✅ STYLES ADAPTÉS AVEC PADDING-TOP
   const containerStyle = {
     minHeight: '100vh',
     background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
@@ -65,7 +66,10 @@ const SelectUserType = () => {
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '2rem 1rem',
+    paddingTop: '105px', // ✅ Compensation navbar (65px + 40px marge)
+    paddingBottom: '2rem',
+    paddingLeft: '1rem',
+    paddingRight: '1rem',
   };
 
   const contentStyle = {
@@ -156,77 +160,83 @@ const SelectUserType = () => {
   };
 
   return (
-    <div style={containerStyle}>
-      <div style={contentStyle}>
-        {/* Header */}
-        <div style={headerStyle}>
-          <h1 style={titleStyle}>Qui êtes-vous ?</h1>
-          <p style={subtitleStyle}>
-            Choisissez le type de compte qui correspond à vos besoins
-          </p>
-        </div>
+    <>
+      {/* ✅ Navbar Externe */}
+      <NavBar />
 
-        {/* Cards Grid */}
-        <div style={gridStyle}>
-          {userTypes.map((type) => {
-            const Icon = type.icon;
-            return (
-              <div
-                key={type.id}
-                style={getCardStyle(type.id)}
-                onClick={() => handleCardClick(type)}
-                onMouseEnter={(e) => {
-                  if (selectedType !== type.id) {
-                    e.currentTarget.style.transform = 'translateY(-5px)';
-                    e.currentTarget.style.boxShadow = '0 12px 25px rgba(0, 0, 0, 0.4)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (selectedType !== type.id) {
-                    e.currentTarget.style.transform = 'scale(1)';
-                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
-                  }
+      {/* ✅ Contenu avec padding-top */}
+      <div style={containerStyle}>
+        <div style={contentStyle}>
+          {/* Header */}
+          <div style={headerStyle}>
+            <h1 style={titleStyle}>Qui êtes-vous ?</h1>
+            <p style={subtitleStyle}>
+              Choisissez le type de compte qui correspond à vos besoins
+            </p>
+          </div>
+
+          {/* Cards Grid */}
+          <div style={gridStyle}>
+            {userTypes.map((type) => {
+              const Icon = type.icon;
+              return (
+                <div
+                  key={type.id}
+                  style={getCardStyle(type.id)}
+                  onClick={() => handleCardClick(type)}
+                  onMouseEnter={(e) => {
+                    if (selectedType !== type.id) {
+                      e.currentTarget.style.transform = 'translateY(-5px)';
+                      e.currentTarget.style.boxShadow = '0 12px 25px rgba(0, 0, 0, 0.4)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (selectedType !== type.id) {
+                      e.currentTarget.style.transform = 'scale(1)';
+                      e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.3)';
+                    }
+                  }}
+                >
+                  {/* Icon */}
+                  <div style={iconContainerStyle(type.id)}>
+                    <Icon 
+                      size={40} 
+                      color={selectedType === type.id ? 'white' : '#fb9c08'} 
+                    />
+                  </div>
+
+                  {/* Content */}
+                  <h3 style={cardTitleStyle(type.id)}>{type.title}</h3>
+                  <p style={cardSubtitleStyle(type.id)}>{type.subtitle}</p>
+                  <p style={cardDescStyle(type.id)}>{type.description}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Login Link */}
+          <div style={loginLinkStyle}>
+            <p style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>
+              Vous avez déjà un compte ?{' '}
+              <button
+                onClick={() => navigate('/login')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#fb9c08',
+                  fontWeight: '600',
+                  fontSize: '1rem',
+                  cursor: 'pointer',
+                  textDecoration: 'underline',
                 }}
               >
-                {/* Icon */}
-                <div style={iconContainerStyle(type.id)}>
-                  <Icon 
-                    size={40} 
-                    color={selectedType === type.id ? 'white' : '#fb9c08'} 
-                  />
-                </div>
-
-                {/* Content */}
-                <h3 style={cardTitleStyle(type.id)}>{type.title}</h3>
-                <p style={cardSubtitleStyle(type.id)}>{type.subtitle}</p>
-                <p style={cardDescStyle(type.id)}>{type.description}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Login Link */}
-        <div style={loginLinkStyle}>
-          <p style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>
-            Vous avez déjà un compte ?{' '}
-            <button
-              onClick={() => navigate('/login')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#fb9c08',
-                fontWeight: '600',
-                fontSize: '1rem',
-                cursor: 'pointer',
-                textDecoration: 'underline',
-              }}
-            >
-              Se connecter
-            </button>
-          </p>
+                Se connecter
+              </button>
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

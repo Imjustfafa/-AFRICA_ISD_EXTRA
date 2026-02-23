@@ -6,7 +6,8 @@ Validation des données d'entrée/sortie par type d'utilisateur
 from typing import Optional, List, Any
 from pydantic import BaseModel, EmailStr, Field, validator
 from datetime import datetime, date
-
+from pydantic import BaseModel, EmailStr
+from typing import Optional
 # ============================================
 # SCHÉMAS COMMUNS
 # ============================================
@@ -451,4 +452,37 @@ class AbonnementOut(BaseModel):
         from_attributes = True
         
         
+    
+class TwoFactorRequest(BaseModel):
+    """Demande d'envoi du code 2FA"""
+    email: EmailStr
+
+
+class TwoFactorVerify(BaseModel):
+    """Vérification du code 2FA"""
+    email: EmailStr
+    code: str
+
+class TwoFactorResponse(BaseModel):
+    """Réponse après vérification 2FA"""
+    success: bool
+    message: str
+    access_token: Optional[str] = None
+    user_type: Optional[str] = None
+    user_id: Optional[int] = None
+    
+
+class LoginRequest(BaseModel):
+    """Schéma pour la requête de connexion"""
+    email: EmailStr
+    mot_de_passe: str
+    
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "email": "user@example.com",
+                "mot_de_passe": "VotreMotDePasse123"
+            }
+        }
         
+    

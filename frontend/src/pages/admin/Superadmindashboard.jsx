@@ -10,10 +10,16 @@ import {
   UserCog,
   BarChart3,
   Globe,
-  FileText
+  FileText,
+  Activity,
+  ChevronRight,
+  Lock
 } from 'lucide-react';
 import authService from '../../services/auth.service';
 import api from '../../services/api';
+
+const DEEP_NAVY = '#172243';
+const EXTRA_ORANGE = '#fb9c08';
 
 const SuperAdminDashboard = ({ userInfo }) => {
   const navigate = useNavigate();
@@ -35,215 +41,153 @@ const SuperAdminDashboard = ({ userInfo }) => {
     }
   };
 
-  const handleLogout = () => {
-    authService.logout();
-  };
-
   const cards = [
     {
-      title: 'Gestion des Sous-Admins',
-      description: 'Gérer les 5 sous-admins par module',
+      title: 'Sous-Admins',
+      description: 'Gérer les accès modulaires',
       icon: UserCog,
-      color: '#fb9c08',
+      color: EXTRA_ORANGE,
       link: '/admin/sous-admins',
       count: stats?.sous_admins || 5
     },
     {
-      title: 'Gestion des Utilisateurs',
-      description: 'Tous les utilisateurs de la plateforme',
+      title: 'Utilisateurs',
+      description: 'Base globale des comptes',
       icon: Users,
-      color: '#172243',
+      color: DEEP_NAVY,
       link: '/admin/users',
-      count: '0' // TODO: récupérer du backend
+      count: '1.2k'
     },
     {
-      title: 'Analytics Globaux',
-      description: 'Statistiques de toute la plateforme',
+      title: 'Analytics Global',
+      description: 'Performances du réseau',
       icon: BarChart3,
-      color: '#fb9c08',
+      color: EXTRA_ORANGE,
       link: '/admin/analytics',
     },
     {
-      title: 'Données Multi-Pays',
-      description: '5 pays couverts',
+      title: 'Multi-Pays',
+      description: 'Infrastructures nationales',
       icon: Globe,
-      color: '#172243',
+      color: DEEP_NAVY,
       link: '/admin/countries',
       count: '5'
     },
     {
-      title: 'Validation Gouvernement',
-      description: 'Comptes gouvernementaux en attente',
-      icon: FileText,
-      color: '#fb9c08',
+      title: 'Validation Gov',
+      description: 'Certifications en attente',
+      icon: Lock,
+      color: EXTRA_ORANGE,
       link: '/admin/validation',
-      count: '0' // TODO: récupérer du backend
+      count: '3'
     },
     {
       title: 'Configuration',
-      description: 'Paramètres de la plateforme',
+      description: 'Système et Sécurité',
       icon: Settings,
-      color: '#172243',
+      color: DEEP_NAVY,
       link: '/admin/settings',
     },
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: '#f5f7fa' }}>
-      {/* Header */}
-      <header className="shadow-md" style={{ backgroundColor: '#172243' }}>
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Shield className="w-8 h-8" style={{ color: '#fb9c08' }} />
-              <div>
-                <h1 className="text-2xl font-bold text-white">
-                  Super Admin Dashboard
-                </h1>
-                <p className="text-sm text-gray-300">ISD EXTRA AFRICA</p>
-              </div>
+    <div className="min-h-screen" style={{ backgroundColor: '#f8fafc' }}>
+      {/* NAV SUPRÊME */}
+      <header className="sticky top-0 z-50 border-b-4" style={{ backgroundColor: DEEP_NAVY, borderColor: EXTRA_ORANGE }}>
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="p-2 rounded-lg bg-white/5 border border-white/10">
+              <Shield className="w-8 h-8" style={{ color: EXTRA_ORANGE }} />
             </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                <p className="text-sm text-white font-semibold">
-                  {userInfo?.prenom} {userInfo?.nom}
-                </p>
-                <p className="text-xs text-gray-300">{userInfo?.email}</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-white hover:bg-white/10 transition"
-              >
-                <LogOut className="w-4 h-4" />
-                Déconnexion
-              </button>
+            <div>
+              <h1 className="text-xl font-black text-white tracking-tighter">
+                EXTRA <span style={{ color: EXTRA_ORANGE }}>CORE</span>
+              </h1>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">Security & Governance</p>
             </div>
+          </div>
+          
+          <div className="flex items-center gap-6">
+            <div className="hidden md:block text-right border-r border-white/10 pr-6">
+              <p className="text-sm font-bold text-white uppercase tracking-tight">
+                {userInfo?.prenom} {userInfo?.nom}
+              </p>
+              <span className="text-[10px] text-orange-400 font-mono">SUPER_ADMIN_AUTH_LEVEL_01</span>
+            </div>
+            <button
+              onClick={() => authService.logout()}
+              className="p-2 rounded-full hover:bg-white/10 transition-colors text-white"
+            >
+              <LogOut className="w-6 h-6" />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {/* Welcome Section */}
-        <div className="mb-8 p-6 bg-white rounded-2xl shadow-md">
-          <h2 className="text-2xl font-bold mb-2" style={{ color: '#172243' }}>
-            Bienvenue, {userInfo?.prenom} ! 👋
-          </h2>
-          <p className="text-gray-600">
-            Vous avez un accès complet à tous les modules et pays de la plateforme ISD EXTRA AFRICA.
-          </p>
+      <main className="max-w-7xl mx-auto px-6 py-10">
+        {/* WELCOME BANNER */}
+        <div className="relative overflow-hidden mb-10 p-8 rounded-3xl text-white shadow-2xl" 
+             style={{ background: `linear-gradient(135deg, ${DEEP_NAVY} 0%, #25335d 100%)` }}>
+          <div className="relative z-10">
+            <h2 className="text-3xl font-black mb-2">Statut du Système : <span className="text-green-400">Opérationnel</span></h2>
+            <p className="text-blue-200 max-w-xl font-light">
+              Bienvenue dans l'interface de haute sécurité. Vous pilotez l'ensemble de l'écosystème <strong>ISD EXTRA AFRICA</strong>.
+            </p>
+          </div>
+          <Activity className="absolute right-[-20px] top-[-20px] w-64 h-64 text-white opacity-5" />
         </div>
 
-        {/* Stats Cards */}
-        {stats && (
-          <div className="mb-8 p-6 bg-white rounded-2xl shadow-md">
-            <h3 className="text-lg font-bold mb-4" style={{ color: '#172243' }}>
-              📊 Statistiques Admins
-            </h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#f0f4f8' }}>
-                <p className="text-sm text-gray-600">Total Admins</p>
-                <p className="text-2xl font-bold" style={{ color: '#172243' }}>
-                  {stats.total_admins}
-                </p>
-              </div>
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#fff5e6' }}>
-                <p className="text-sm text-gray-600">Super Admins</p>
-                <p className="text-2xl font-bold" style={{ color: '#fb9c08' }}>
-                  {stats.super_admins}
-                </p>
-              </div>
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#f0f4f8' }}>
-                <p className="text-sm text-gray-600">Sous-Admins</p>
-                <p className="text-2xl font-bold" style={{ color: '#172243' }}>
-                  {stats.sous_admins}
-                </p>
-              </div>
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#e6f7ed' }}>
-                <p className="text-sm text-gray-600">Actifs</p>
-                <p className="text-2xl font-bold text-green-600">
-                  {stats.admins_actifs}
-                </p>
-              </div>
-              <div className="p-4 rounded-lg" style={{ backgroundColor: '#fee' }}>
-                <p className="text-sm text-gray-600">Inactifs</p>
-                <p className="text-2xl font-bold text-red-600">
-                  {stats.admins_inactifs}
-                </p>
+        {/* DASHBOARD GRID */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+          {cards.map((card, index) => (
+            <div 
+              key={index}
+              onClick={() => navigate(card.link)}
+              className="group cursor-pointer bg-white p-1 rounded-3xl shadow-sm border border-gray-100 hover:shadow-xl hover:border-orange-200 transition-all duration-300"
+            >
+              <div className="p-6">
+                <div className="flex justify-between items-start mb-6">
+                  <div className={`p-4 rounded-2xl transition-colors duration-300`} 
+                       style={{ backgroundColor: `${card.color}10` }}>
+                    <card.icon className="w-8 h-8" style={{ color: card.color }} />
+                  </div>
+                  {card.count && (
+                    <span className="text-2xl font-black tracking-tighter" style={{ color: DEEP_NAVY }}>
+                      {card.count}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-lg font-extrabold mb-1" style={{ color: DEEP_NAVY }}>{card.title}</h3>
+                <p className="text-xs text-gray-500 font-medium mb-4 uppercase tracking-wider">{card.description}</p>
+                <div className="flex items-center text-xs font-bold group-hover:translate-x-2 transition-transform" style={{ color: EXTRA_ORANGE }}>
+                  GÉRER L'UNITÉ <ChevronRight className="w-4 h-4 ml-1" />
+                </div>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Action Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {cards.map((card, index) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={index}
-                onClick={() => navigate(card.link)}
-                className="group p-6 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 text-left relative overflow-hidden"
-              >
-                {/* Background gradient on hover */}
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity"
-                  style={{ backgroundColor: card.color }}
-                />
-                
-                {/* Icon */}
-                <div 
-                  className="w-14 h-14 rounded-xl flex items-center justify-center mb-4"
-                  style={{ backgroundColor: card.color + '15' }}
-                >
-                  <Icon className="w-7 h-7" style={{ color: card.color }} />
-                </div>
-
-                {/* Content */}
-                <h3 className="text-lg font-bold mb-2" style={{ color: '#172243' }}>
-                  {card.title}
-                </h3>
-                <p className="text-sm text-gray-600 mb-4">
-                  {card.description}
-                </p>
-
-                {/* Count badge */}
-                {card.count && (
-                  <div 
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-semibold"
-                    style={{ backgroundColor: card.color + '15', color: card.color }}
-                  >
-                    {card.count}
-                  </div>
-                )}
-
-                {/* Arrow */}
-                <div className="mt-4 flex items-center gap-2 text-sm font-semibold group-hover:gap-3 transition-all" style={{ color: card.color }}>
-                  Accéder
-                  <span>→</span>
-                </div>
-              </button>
-            );
-          })}
+          ))}
         </div>
 
-        {/* Les 5 Modules */}
-        <div className="mt-8 p-6 bg-white rounded-2xl shadow-md">
-          <h3 className="text-lg font-bold mb-4" style={{ color: '#172243' }}>
-            🔧 Les 5 Modules de la Plateforme
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        {/* INFRASTRUCTURE OVERVIEW */}
+        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="p-8 border-b border-gray-50 flex justify-between items-center">
+            <h3 className="text-xl font-black flex items-center gap-2" style={{ color: DEEP_NAVY }}>
+              <Database className="w-6 h-6 text-orange-500" />
+              TOPOLOGIE DES MODULES
+            </h3>
+            <span className="px-4 py-1 rounded-full bg-blue-50 text-blue-700 text-[10px] font-black uppercase">5 Nodes Actifs</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-gray-100">
             {[
-              { name: 'Extraction', icon: '🔍', admin: 'admin.extraction@isdafrik.com' },
-              { name: 'Cleaning', icon: '✨', admin: 'admin.cleaning@isdafrik.com' },
-              { name: 'Analytics', icon: '📊', admin: 'admin.analytics@isdafrik.com' },
-              { name: 'API', icon: '🔌', admin: 'admin.api@isdafrik.com' },
-              { name: 'Rapports', icon: '📄', admin: 'admin.rapports@isdafrik.com' },
-            ].map((module, index) => (
-              <div key={index} className="p-4 rounded-lg border-2 border-gray-100 hover:border-orange-200 transition">
-                <div className="text-3xl mb-2">{module.icon}</div>
-                <p className="font-semibold" style={{ color: '#172243' }}>{module.name}</p>
-                <p className="text-xs text-gray-500 mt-1">{module.admin}</p>
+              { name: 'EXTRACTION', icon: '🔍', status: 'SYNCHRONISÉ' },
+              { name: 'CLEANING', icon: '✨', status: 'OPTIMISÉ' },
+              { name: 'ANALYTICS', icon: '📊', status: 'DYNAMIQUE' },
+              { name: 'API GATEWAY', icon: '🔌', status: 'STABLE' },
+              { name: 'REPORTS', icon: '📄', status: 'PRÊT' },
+            ].map((module, i) => (
+              <div key={i} className="p-8 hover:bg-gray-50 transition-colors text-center group">
+                <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">{module.icon}</div>
+                <p className="text-xs font-black mb-1" style={{ color: DEEP_NAVY }}>{module.name}</p>
+                <p className="text-[9px] font-bold text-green-500 tracking-widest">{module.status}</p>
               </div>
             ))}
           </div>

@@ -1,16 +1,16 @@
-import React from "react";
-import NavBar from "./NavBar";
-import Footer from "./Footer";
-import "../App.css";
+// src/components/Layout.jsx
+import React from 'react';
+import Header from './Header';
 
-function Layout({ children }) {
+const Layout = ({ children }) => {
   return (
-    <div className="layout">
-      <NavBar />
-      <div className="content">{children}</div>
-      <Footer />
+    <div>
+      <Header />
+      <main style={{ paddingTop: '80px' }}>{/* Padding pour compenser le header fixe */}
+        {children}
+      </main>
     </div>
   );
-}
+};
 
 export default Layout;

@@ -1,18 +1,16 @@
-# create_admins.py
+# reset_all_admins.py
 import sys
 from pathlib import Path
 
-# Ajouter le répertoire parent au path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from sqlalchemy.orm import Session
 from passlib.context import CryptContext
 from datetime import datetime
 
-from database import SessionLocal  # Sans "app."
-from models import Admin  # Sans "app."
+from database import SessionLocal
+from models import Admin
 
-# Configuration du hachage (EXACTEMENT comme dans votre système d'authentification)
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # ============================================
@@ -83,49 +81,32 @@ SOUS_ADMINS = [
     }
 ]
 
-def verify_hash_works(plain_password: str, hashed_password: str) -> bool:
-    """Vérifie que le hash fonctionne correctement"""
-    return pwd_context.verify(plain_password, hashed_password)
-
-def create_sous_admins():
+def reset_all_passwords():
     print("="*80)
-    print("🚀 CRÉATION DES 5 SOUS-ADMINS AVEC VÉRIFICATION DE HASH")
+    print("🔧 RÉINITIALISATION DE TOUS LES SOUS-ADMINS")
     print("="*80)
     
     db: Session = SessionLocal()
+    success_count = 0
+    fail_count = 0
     
     try:
         for data in SOUS_ADMINS:
-            # Générer le hash du mot de passe
-            mot_de_passe_clair = data['mot_de_passe']
-            mot_de_passe_hash = pwd_context.hash(mot_de_passe_clair)
+            email = data['email']
+            password = data['mot_de_passe']
             
-            # VÉRIFICATION IMMÉDIATE du hash
-            verification = verify_hash_works(mot_de_passe_clair, mot_de_passe_hash)
+            print(f"\n{'='*60}")
+            print(f"📧 {email}")
+            print(f"🔑 {password}")
+            print(f"{'='*60}")
             
-            if not verification:
-                print(f"\n❌ ERREUR: Le hash généré pour {data['email']} ne fonctionne pas !")
-                continue
+            # Trouver l'admin
+            admin = db.query(Admin).filter(Admin.email == email).first()
             
-            # Vérifier si existe
-            existing = db.query(Admin).filter(Admin.email == data['email']).first()
-            
-            if existing:
-                print(f"\n⚠️  {data['email']} existe déjà - MISE À JOUR")
-                existing.mot_de_passe_hash = mot_de_passe_hash
-                existing.nom = data['nom']
-                existing.prenom = data['prenom']
-                existing.niveau_admin = "sous_admin"
-                existing.module_assigne = data['module_assigne']
-                existing.permissions = data['permissions']
-                existing.pays_autorises = None
-                existing.actif = True
-                existing.updated_at = datetime.now()
-            else:
-                print(f"\n✅ CRÉATION de {data['email']}")
-                new_admin = Admin(
-                    email=data['email'],
-                    mot_de_passe_hash=mot_de_passe_hash,
+            if not admin:
+                print(f"⚠️  Admin non trouvé - CRÉATION")
+                admin = Admin(
+                    email=email,
                     nom=data['nom'],
                     prenom=data['prenom'],
                     niveau_admin="sous_admin",
@@ -136,44 +117,88 @@ def create_sous_admins():
                     created_at=datetime.now(),
                     updated_at=datetime.now()
                 )
-                db.add(new_admin)
+                db.add(admin)
+            else:
+                print(f"✅ Admin trouvé - MISE À JOUR")
+                print(f"   Ancien hash : {admin.mot_de_passe_hash[:20] if admin.mot_de_passe_hash else 'NULL'}...")
             
-            print(f"   📦 Module: {data['module_assigne']}")
-            print(f"   🔐 Permissions: {len(data['permissions'])}")
-            print(f"   ✅ Hash vérifié: OK")
-            print(f"   📏 Longueur hash: {len(mot_de_passe_hash)} caractères")
+            # Générer le nouveau hash
+            new_hash = pwd_context.hash(password)
+            print(f"   Nouveau hash : {new_hash[:20]}...")
+            
+            # Vérifier AVANT de sauvegarder
+            test = pwd_context.verify(password, new_hash)
+            print(f"   Test du hash : {'✅ OK' if test else '❌ ÉCHEC'}")
+            
+            if not test:
+                print(f"   ❌ Le hash ne fonctionne pas ! Abandon de cet admin.")
+                fail_count += 1
+                continue
+            
+            # Mettre à jour
+            admin.mot_de_passe_hash = new_hash
+            admin.nom = data['nom']
+            admin.prenom = data['prenom']
+            admin.niveau_admin = "sous_admin"
+            admin.module_assigne = data['module_assigne']
+            admin.permissions = data['permissions']
+            admin.pays_autorises = None
+            admin.actif = True
+            admin.updated_at = datetime.now()
+            
+            success_count += 1
+            print(f"   ✅ Mis à jour avec succès")
         
-        # Commit en base
+        # Commit toutes les modifications
         db.commit()
+        print(f"\n{'='*80}")
+        print(f"💾 COMMIT EN BASE DE DONNÉES")
+        print(f"{'='*80}")
         
-        print("\n" + "="*80)
-        print("✅ SOUS-ADMINS CRÉÉS/MIS À JOUR AVEC SUCCÈS")
-        print("="*80)
+        # Vérification finale
+        print(f"\n{'='*80}")
+        print(f"🔍 VÉRIFICATION POST-MISE À JOUR")
+        print(f"{'='*80}")
         
-        # TEST FINAL : Vérifier en base de données
-        print("\n🔍 VÉRIFICATION POST-CRÉATION :")
         for data in SOUS_ADMINS:
             admin = db.query(Admin).filter(Admin.email == data['email']).first()
+            
             if admin:
                 # Test de vérification du mot de passe
                 test_verify = pwd_context.verify(data['mot_de_passe'], admin.mot_de_passe_hash)
                 status = "✅ OK" if test_verify else "❌ ÉCHEC"
+                
                 print(f"\n{status} {data['email']}")
                 print(f"   Actif: {admin.actif}")
                 print(f"   Module: {admin.module_assigne}")
-                print(f"   Test password: {status}")
+                print(f"   Niveau: {admin.niveau_admin}")
+                print(f"   Test mot de passe: {status}")
+            else:
+                print(f"\n❌ ÉCHEC {data['email']} - Non trouvé après commit")
         
-        # Afficher les identifiants
-        print("\n" + "="*80)
-        print("📋 IDENTIFIANTS DE CONNEXION :")
-        print("="*80)
-        for data in SOUS_ADMINS:
-            print(f"\n🔹 {data['module_assigne'].upper()}")
-            print(f"   📧 Email : {data['email']}")
-            print(f"   🔑 MDP   : {data['mot_de_passe']}")
+        # Résumé
+        print(f"\n{'='*80}")
+        print(f"📊 RÉSUMÉ")
+        print(f"{'='*80}")
+        print(f"✅ Succès : {success_count}/{len(SOUS_ADMINS)}")
+        print(f"❌ Échecs : {fail_count}/{len(SOUS_ADMINS)}")
+        
+        if success_count == len(SOUS_ADMINS):
+            print(f"\n{'='*80}")
+            print(f"🎉 TOUS LES ADMINS ONT ÉTÉ MIS À JOUR AVEC SUCCÈS !")
+            print(f"{'='*80}")
+            print(f"\n📋 IDENTIFIANTS DE CONNEXION :")
+            print(f"{'='*80}")
+            
+            for data in SOUS_ADMINS:
+                print(f"\n🔹 {data['module_assigne'].upper()}")
+                print(f"   📧 Email : {data['email']}")
+                print(f"   🔑 MDP   : {data['mot_de_passe']}")
+            
+            print(f"\n{'='*80}")
         
     except Exception as e:
-        print(f"\n❌ ERREUR: {e}")
+        print(f"\n❌ ERREUR CRITIQUE : {e}")
         import traceback
         traceback.print_exc()
         db.rollback()
@@ -181,4 +206,4 @@ def create_sous_admins():
         db.close()
 
 if __name__ == "__main__":
-    create_sous_admins()
+    reset_all_passwords()

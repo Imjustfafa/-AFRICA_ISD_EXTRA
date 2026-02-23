@@ -1,3 +1,5 @@
+# backend/app/main.py
+
 """
 Point d'entrée principal de l'application FastAPI - ISD AFRIK EXTRA
 """
@@ -5,9 +7,13 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Importation de la base de données et des modèles
 from app.database import engine, Base
+
+# ============================================
+# IMPORT DE TOUS LES MODÈLES (30 tables)
+# ============================================
 from app.models import (
+    # Tables utilisateurs
     Compte,
     UtilisateurLambda,
     UtilisateurEntreprise,
@@ -15,17 +21,48 @@ from app.models import (
     UtilisateurDeveloppeur,
     UtilisateurAnalyste,
     Admin,
+    
+    # Sécurité & Auth
+    PasswordReset,
+    TwoFactorCode,
+    RefreshToken,
+    Session,
+    Role,
+    
+    # Sources & Extractions
     Source,
     TacheExtraction,
-    DonneeExtraite,
+    ExtractionBrute,
+    ExtractionNettoyee,
+    RegleNettoyage,
+    
+    # Exports & Fichiers
+    Exportation,
+    Fichier,
     Rapport,
+    
+    # API & Logs
+    APIKey,
     LogAPI,
-    Abonnement,
+    JournalAudit,
+    JournalSysteme,
+    
+    # Notifications & Scheduler
+    Notification,
+    HistoriqueScheduler,
+    
+    # Configurations
+    ConfigurationSysteme,
+    Proxy,
+    Abonnement
 )
 
-# Importation des routeurs
+# ============================================
+# IMPORT DES ROUTEURS
+# ============================================
 from app.auth import router as auth_router
 from app.admin.admin_routes import router as admin_router
+from app.routes.password_reset import router as password_reset_router
 
 # ============================================
 # 1. CRÉATION DE L'INSTANCE FASTAPI
@@ -40,7 +77,7 @@ app = FastAPI(
 )
 
 # ============================================
-# 2. CONFIGURATION CORS OPTIMISÉE
+# 2. CONFIGURATION CORS
 # ============================================
 
 origins = [
@@ -73,15 +110,14 @@ print("✅ Tables créées avec succès!")
 # 4. INCLUSION DES ROUTEURS
 # ============================================
 
-# ✅ Router d'authentification (avec prefix)
 app.include_router(auth_router, prefix="/auth", tags=["Authentification"])
-
-# ✅ Router admin (SANS prefix car déjà défini dans admin_routes.py)
 app.include_router(admin_router, tags=["Administration"])
+app.include_router(password_reset_router, tags=["Password Reset"])
 
 print("✅ Routeurs enregistrés:")
 print("   - /auth/* (Authentification)")
 print("   - /admin/* (Administration)")
+print("   - /password-reset/* (Réinitialisation)")
 
 # ============================================
 # 5. ROUTES DE BASE ET SANTÉ
@@ -98,6 +134,7 @@ def root():
         "endpoints": {
             "auth": "/auth",
             "admin": "/admin",
+            "password_reset": "/password-reset",
             "health": "/health"
         }
     }
@@ -105,13 +142,12 @@ def root():
 
 @app.get("/health", tags=["Système"])
 def health_check():
-    """Vérification de l'état de l'API"""
+    """Vérification de l'état de santé de l'API"""
     return {
         "status": "healthy",
         "database": "connected",
         "version": "2.0.0"
     }
-
 
 # ============================================
 # 6. EVENT HANDLERS
@@ -123,10 +159,11 @@ async def startup_event():
     print("\n" + "="*70)
     print("🚀 ISD AFRIK EXTRA API - DÉMARRAGE")
     print("="*70)
-    print("📍 API disponible sur : http://127.0.0.1:8000")
-    print("📖 Documentation      : http://127.0.0.1:8000/docs")
-    print("🔐 Admin Login        : POST /admin/login")
-    print("📊 Admin Stats        : GET /admin/stats")
+    print("📍 API disponible sur      : http://127.0.0.1:8000")
+    print("📖 Documentation           : http://127.0.0.1:8000/docs")
+    print("🔐 User Login              : POST /auth/login")
+    print("🔐 Admin Login             : POST /auth/admin/login")
+    print("🔑 Password Reset Request  : POST /password-reset/request")
     print("="*70 + "\n")
 
 
@@ -136,7 +173,6 @@ async def shutdown_event():
     print("\n" + "="*70)
     print("🛑 ISD AFRIK EXTRA API - ARRÊT")
     print("="*70 + "\n")
-
 
 # ============================================
 # 7. LANCEMENT DU SERVEUR

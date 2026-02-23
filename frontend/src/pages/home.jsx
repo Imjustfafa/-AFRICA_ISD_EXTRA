@@ -2,22 +2,43 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Database, BarChart3, Shield, Zap } from 'lucide-react';
+import NavBar from '../components/NavBar';
 
 const HomePage = () => {
   const navigate = useNavigate();
 
-  // Styles
+  // ✅ STYLES AVEC VOS COULEURS #172243 et #fb9c08
   const heroSectionStyle = {
-    background: 'linear-gradient(to bottom right, #172243, #1a2951)',
+    background: 'linear-gradient(135deg, #172243 0%, #1a2951 50%, #1e3a5f 100%)',
     color: 'white',
-    padding: '6rem 1rem',
+    minHeight: '100vh',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: '4rem',
+    paddingLeft: '2rem',
+    paddingRight: '2rem',
     position: 'relative',
+    overflow: 'hidden',
+  };
+
+  const backgroundPatternStyle = {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    opacity: 0.05,
+    backgroundImage: `radial-gradient(circle at 25% 25%, rgba(251, 156, 8, 0.4) 0%, transparent 50%),
+                      radial-gradient(circle at 75% 75%, rgba(251, 156, 8, 0.3) 0%, transparent 50%)`,
   };
 
   const containerStyle = {
-    maxWidth: '1280px',
+    maxWidth: '1200px',
     margin: '0 auto',
     textAlign: 'center',
+    position: 'relative',
+    zIndex: 1,
   };
 
   const titleStyle = {
@@ -28,25 +49,26 @@ const HomePage = () => {
   };
 
   const subtitleStyle = {
-    fontSize: '1.5rem',
+    fontSize: '1.3rem',
     color: '#d1d5db',
-    marginBottom: '2rem',
-    maxWidth: '48rem',
-    margin: '0 auto 2rem',
+    marginBottom: '1.5rem',
+    maxWidth: '50rem',
+    margin: '0 auto 1.5rem',
+    lineHeight: '1.6',
   };
 
   const descriptionStyle = {
-    fontSize: '1.125rem',
+    fontSize: '1.05rem',
     color: '#9ca3af',
     marginBottom: '3rem',
-    maxWidth: '42rem',
+    maxWidth: '45rem',
     margin: '0 auto 3rem',
+    lineHeight: '1.7',
   };
 
   const buttonContainerStyle = {
     display: 'flex',
-    flexDirection: 'row',
-    gap: '1rem',
+    gap: '1.5rem',
     justifyContent: 'center',
     flexWrap: 'wrap',
   };
@@ -54,39 +76,40 @@ const HomePage = () => {
   const primaryButtonStyle = {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '0.5rem',
-    background: 'linear-gradient(to right, #fb9c08, #fd8c00)',
+    gap: '0.75rem',
+    background: 'linear-gradient(135deg, #fb9c08 0%, #fd8c00 100%)',
     color: 'white',
-    padding: '1rem 2rem',
-    borderRadius: '0.5rem',
-    fontSize: '1.125rem',
+    padding: '1.1rem 2.5rem',
+    borderRadius: '0.75rem',
+    fontSize: '1.1rem',
     fontWeight: '600',
     border: 'none',
     cursor: 'pointer',
-    transition: 'all 0.2s',
-    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+    transition: 'all 0.3s',
+    boxShadow: '0 10px 25px rgba(251, 156, 8, 0.3)',
   };
 
   const secondaryButtonStyle = {
     display: 'inline-flex',
     alignItems: 'center',
-    gap: '0.5rem',
-    background: 'white',
+    gap: '0.75rem',
+    background: 'rgba(255, 255, 255, 0.95)',
     color: '#172243',
-    padding: '1rem 2rem',
-    borderRadius: '0.5rem',
-    fontSize: '1.125rem',
+    padding: '1.1rem 2.5rem',
+    borderRadius: '0.75rem',
+    fontSize: '1.1rem',
     fontWeight: '600',
-    border: 'none',
+    border: '2px solid transparent',
     cursor: 'pointer',
-    transition: 'all 0.2s',
-    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
+    transition: 'all 0.3s',
+    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
   };
 
   const featuresSectionStyle = {
-    maxWidth: '1280px',
+    maxWidth: '1200px',
     margin: '0 auto',
-    padding: '5rem 1rem',
+    padding: '6rem 2rem',
+    background: '#ffffff',
   };
 
   const sectionTitleStyle = {
@@ -100,54 +123,62 @@ const HomePage = () => {
   const sectionSubtitleStyle = {
     textAlign: 'center',
     color: '#6b7280',
-    marginBottom: '3rem',
-    fontSize: '1.125rem',
+    marginBottom: '4rem',
+    fontSize: '1.15rem',
   };
 
   const gridStyle = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-    gap: '2rem',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+    gap: '2.5rem',
   };
 
   const featureCardStyle = {
     background: 'white',
-    padding: '1.5rem',
-    borderRadius: '1rem',
-    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-    transition: 'box-shadow 0.2s',
+    padding: '2rem',
+    borderRadius: '1.25rem',
+    boxShadow: '0 4px 20px rgba(23, 34, 67, 0.08)',
+    transition: 'all 0.3s',
+    border: '1px solid rgba(23, 34, 67, 0.08)',
   };
 
   const iconContainerStyle = {
     display: 'inline-flex',
-    padding: '0.75rem',
-    borderRadius: '0.75rem',
-    background: 'linear-gradient(to bottom right, #fb9c08, #fd8c00)',
-    marginBottom: '1rem',
+    padding: '1rem',
+    borderRadius: '1rem',
+    background: 'linear-gradient(135deg, #fb9c08 0%, #fd8c00 100%)',
+    marginBottom: '1.5rem',
+    boxShadow: '0 8px 16px rgba(251, 156, 8, 0.3)',
   };
 
   const featureTitleStyle = {
-    fontSize: '1.25rem',
+    fontSize: '1.35rem',
     fontWeight: 'bold',
     color: '#172243',
-    marginBottom: '0.5rem',
+    marginBottom: '0.75rem',
   };
 
   const featureDescStyle = {
     color: '#6b7280',
+    lineHeight: '1.6',
+    fontSize: '0.95rem',
   };
 
   const ctaSectionStyle = {
-    background: 'linear-gradient(to right, #172243, #1a2951)',
+    background: 'linear-gradient(135deg, #172243 0%, #1a2951 100%)',
     color: 'white',
-    padding: '4rem 1rem',
+    padding: '5rem 2rem',
     textAlign: 'center',
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: 'linear-gradient(to bottom right, #f9fafb, #f3f4f6)' }}>
+    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+      {/* ✅ Navbar avec fond blanc */}
+      <NavBar />
+
       {/* Hero Section */}
       <div style={heroSectionStyle}>
+        <div style={backgroundPatternStyle}></div>
         <div style={containerStyle}>
           <h1 style={titleStyle}>
             Bienvenue sur <span style={{ color: '#fb9c08' }}>ISD EXTRA AFRIKA</span>
@@ -166,14 +197,14 @@ const HomePage = () => {
               style={primaryButtonStyle}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1)';
+                e.currentTarget.style.boxShadow = '0 20px 40px rgba(251, 156, 8, 0.4)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
+                e.currentTarget.style.boxShadow = '0 10px 25px rgba(251, 156, 8, 0.3)';
               }}
             >
-              <span>Créer un compte </span>
+              <span>Créer un compte</span>
               <ArrowRight size={20} />
             </button>
 
@@ -182,30 +213,25 @@ const HomePage = () => {
               style={secondaryButtonStyle}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1)';
+                e.currentTarget.style.borderColor = '#fb9c08';
+                e.currentTarget.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.15)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
+                e.currentTarget.style.borderColor = 'transparent';
+                e.currentTarget.style.boxShadow = '0 10px 25px rgba(0, 0, 0, 0.1)';
               }}
             >
               <span>Se connecter</span>
             </button>
           </div>
         </div>
-
-        {/* Wave SVG */}
-        <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, width: '100%' }}>
-          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', width: '100%' }}>
-            <path d="M0 120L60 110C120 100 240 80 360 70C480 60 600 60 720 65C840 70 960 80 1080 85C1200 90 1320 90 1380 90L1440 90V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z" fill="#f9fafb"/>
-          </svg>
-        </div>
       </div>
 
       {/* Features Section */}
       <div style={featuresSectionStyle}>
         <h2 style={sectionTitleStyle}>
-          Pourquoi choisir ISD  EXTRA AFRIKA ?
+          Pourquoi choisir ISD EXTRA AFRIKA ?
         </h2>
         <p style={sectionSubtitleStyle}>
           Une plateforme complète pour vos besoins en données économiques
@@ -215,11 +241,19 @@ const HomePage = () => {
           {/* Feature 1 */}
           <div 
             style={featureCardStyle}
-            onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'}
-            onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)'}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-8px)';
+              e.currentTarget.style.boxShadow = '0 12px 30px rgba(23, 34, 67, 0.15)';
+              e.currentTarget.style.borderColor = '#fb9c08';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 20px rgba(23, 34, 67, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(23, 34, 67, 0.08)';
+            }}
           >
             <div style={iconContainerStyle}>
-              <Database size={32} color="white" />
+              <Database size={28} color="white" />
             </div>
             <h3 style={featureTitleStyle}>Extraction de Données</h3>
             <p style={featureDescStyle}>Collecte automatisée depuis multiples sources fiables</p>
@@ -228,11 +262,19 @@ const HomePage = () => {
           {/* Feature 2 */}
           <div 
             style={featureCardStyle}
-            onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'}
-            onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)'}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-8px)';
+              e.currentTarget.style.boxShadow = '0 12px 30px rgba(23, 34, 67, 0.15)';
+              e.currentTarget.style.borderColor = '#fb9c08';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 20px rgba(23, 34, 67, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(23, 34, 67, 0.08)';
+            }}
           >
             <div style={iconContainerStyle}>
-              <Zap size={32} color="white" />
+              <Zap size={28} color="white" />
             </div>
             <h3 style={featureTitleStyle}>Nettoyage Intelligent</h3>
             <p style={featureDescStyle}>Données propres et cohérentes à forte valeur ajoutée</p>
@@ -241,11 +283,19 @@ const HomePage = () => {
           {/* Feature 3 */}
           <div 
             style={featureCardStyle}
-            onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'}
-            onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)'}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-8px)';
+              e.currentTarget.style.boxShadow = '0 12px 30px rgba(23, 34, 67, 0.15)';
+              e.currentTarget.style.borderColor = '#fb9c08';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 20px rgba(23, 34, 67, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(23, 34, 67, 0.08)';
+            }}
           >
             <div style={iconContainerStyle}>
-              <BarChart3 size={32} color="white" />
+              <BarChart3 size={28} color="white" />
             </div>
             <h3 style={featureTitleStyle}>Analytics Avancés</h3>
             <p style={featureDescStyle}>Dashboards interactifs et visualisations puissantes</p>
@@ -254,11 +304,19 @@ const HomePage = () => {
           {/* Feature 4 */}
           <div 
             style={featureCardStyle}
-            onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'}
-            onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)'}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-8px)';
+              e.currentTarget.style.boxShadow = '0 12px 30px rgba(23, 34, 67, 0.15)';
+              e.currentTarget.style.borderColor = '#fb9c08';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 20px rgba(23, 34, 67, 0.08)';
+              e.currentTarget.style.borderColor = 'rgba(23, 34, 67, 0.08)';
+            }}
           >
             <div style={iconContainerStyle}>
-              <Shield size={32} color="white" />
+              <Shield size={28} color="white" />
             </div>
             <h3 style={featureTitleStyle}>Sécurisé & Fiable</h3>
             <p style={featureDescStyle}>Données cryptées et infrastructure hautement disponible</p>
@@ -268,23 +326,23 @@ const HomePage = () => {
 
       {/* CTA Section */}
       <div style={ctaSectionStyle}>
-        <div style={{ maxWidth: '56rem', margin: '0 auto', padding: '0 1rem' }}>
-          <h2 style={{ fontSize: '2.25rem', fontWeight: 'bold', marginBottom: '1.5rem' }}>
+        <div style={{ maxWidth: '56rem', margin: '0 auto', padding: '0 2rem' }}>
+          <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '1.5rem' }}>
             Prêt à commencer ?
           </h2>
-          <p style={{ fontSize: '1.25rem', color: '#d1d5db', marginBottom: '2rem' }}>
+          <p style={{ fontSize: '1.2rem', color: '#d1d5db', marginBottom: '2.5rem' }}>
             Rejoignez des centaines d'entreprises et institutions qui nous font confiance
           </p>
           <button
             onClick={() => navigate('/select-user-type')}
-            style={{ ...primaryButtonStyle, margin: '0 auto' }}
+            style={primaryButtonStyle}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.1)';
+              e.currentTarget.style.boxShadow = '0 20px 40px rgba(251, 156, 8, 0.4)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
+              e.currentTarget.style.boxShadow = '0 10px 25px rgba(251, 156, 8, 0.3)';
             }}
           >
             <span>Choisir mon type de compte</span>
@@ -295,6 +353,5 @@ const HomePage = () => {
     </div>
   );
 };
-
 
 export default HomePage;

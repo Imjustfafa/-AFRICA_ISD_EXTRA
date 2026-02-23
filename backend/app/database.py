@@ -1,27 +1,42 @@
-from sqlalchemy import create_engine
+# backend/app/database.py
+
+import os
+from sqlalchemy import create_engine, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-import os
-from dotenv import load_dotenv
 
-# Charger les variables d'environnement depuis .env
-load_dotenv()
+# ============================================
+# POSTGRESQL
+# ============================================
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://isd:isd2025@localhost:5432/extra_africa")
+DB_PASSWORD = "2006"  # Votre mot de passe
 
-# Créer l'engine SQLAlchemy
-engine = create_engine(DATABASE_URL, echo=True, future=True)
+SQLALCHEMY_DATABASE_URL = f"postgresql://postgres:{DB_PASSWORD}@localhost:5432/isd_extra_db"
 
-# Créer la session
+print(f"🔗 Connexion à PostgreSQL: isd_extra_db")
+
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL,
+    pool_pre_ping=True,
+    echo=False
+)
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Base pour les modèles
 Base = declarative_base()
 
-# Dépendance FastAPI
 def get_db():
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
+
+# ✅ TEST DE CONNEXION (CORRIGÉ)
+try:
+    with engine.connect() as conn:
+        # ✅ Utiliser text() pour les requêtes SQL brutes
+        result = conn.execute(text("SELECT 1"))
+        print("✅ ✅ ✅ CONNEXION POSTGRESQL RÉUSSIE ! ✅ ✅ ✅")
+except Exception as e:
+    print(f"❌ ERREUR: {e}")
+    print("⚠️  Vérifiez votre mot de passe PostgreSQL et que le serveur est démarré")

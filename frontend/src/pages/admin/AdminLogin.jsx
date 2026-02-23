@@ -1,4 +1,4 @@
-// src/pages/auth/AdminLogin.jsx
+// src/pages/admin/AdminLogin.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield, Mail, Lock, Loader2, AlertCircle } from 'lucide-react';
@@ -14,24 +14,6 @@ const AdminLogin = () => {
     password: '',
   });
 
-  // 🔑 FONCTION POUR DÉCODER LE JWT
-  const decodeJWT = (token) => {
-    try {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split('')
-          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-          .join('')
-      );
-      return JSON.parse(jsonPayload);
-    } catch (error) {
-      console.error('❌ Erreur décodage JWT:', error);
-      return null;
-    }
-  };
-
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -46,60 +28,48 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      // 🔐 ÉTAPE 1 : Connexion admin
-      console.log('🔐 Tentative de connexion admin...');
-      const loginResponse = await authService.adminLogin(
-        formData.email, 
-        formData.password
-      );
-      console.log('✅ Connexion réussie:', loginResponse);
-
-      // 🔍 ÉTAPE 2 : Décoder le JWT pour récupérer les infos
-      const decodedToken = decodeJWT(loginResponse.access_token);
-      console.log('🔓 JWT décodé:', decodedToken);
-
-      if (!decodedToken) {
-        throw new Error('Impossible de décoder le token');
-      }
-
-      // 📦 Stocker les infos admin dans localStorage
-      localStorage.setItem('admin_niveau', decodedToken.niveau);
-      localStorage.setItem('admin_email', decodedToken.email);
+      console.log('🔐 Connexion admin...');
       
-      // Si module_assigne existe dans le token (pour sous-admin)
-      if (decodedToken.module) {
-        localStorage.setItem('admin_module', decodedToken.module);
+      // Connexion via authService
+      const response = await authService.adminLogin(formData.email, formData.password);
+      
+      console.log('✅ Réponse reçue:', response);
+      
+      // Récupérer les infos de l'admin depuis la réponse
+      const admin = response.admin;
+      
+      if (!admin) {
+        throw new Error('Données admin manquantes dans la réponse');
       }
-
-      // 🚀 ÉTAPE 3 : Redirection selon le niveau
-      if (decodedToken.niveau === 'super_admin') {
-        console.log('🚀 Redirection super_admin vers /admin/dashboard');
-        navigate('/admin/dashboard', { replace: true });
-      } else if (decodedToken.niveau === 'sous_admin') {
-        const module = decodedToken.module || 'extraction';
-        console.log(`🚀 Redirection sous_admin vers /admin/${module}/dashboard`);
-        navigate(`/admin/${module}/dashboard`, { replace: true });
+      
+      console.log('👤 Admin:', admin.email);
+      console.log('📌 Niveau:', admin.niveau_admin);
+      console.log('📦 Module:', admin.module_assigne);
+      
+      // ✅ REDIRECTION DYNAMIQUE
+      let dashboardRoute;
+      
+      if (admin.niveau_admin === 'super_admin') {
+        dashboardRoute = '/admin/dashboard';
       } else {
-        throw new Error('Niveau admin inconnu');
+        // Pour les sous-admins, rediriger selon le module
+        dashboardRoute = authService.getModuleDashboardRoute(admin.module_assigne);
       }
+      
+      console.log('🚀 Redirection vers:', dashboardRoute);
+      
+      // Rediriger
+      navigate(dashboardRoute, { replace: true });
       
     } catch (err) {
-      // 🔴 GESTION DES ERREURS
-      console.error('❌ Erreur de connexion:', err);
-      console.error('❌ Détails:', err.response?.data);
+      console.error('❌ Erreur:', err);
       
-      let errorMessage = 'Identifiants incorrects';
+      let errorMessage = 'Email ou mot de passe incorrect';
       
-      if (err.response?.data?.detail) {
-        if (typeof err.response.data.detail === 'string') {
-          errorMessage = err.response.data.detail;
-        } else if (Array.isArray(err.response.data.detail)) {
-          errorMessage = err.response.data.detail
-            .map(e => `${e.loc[e.loc.length - 1]}: ${e.msg}`)
-            .join(', ');
-        }
-      } else if (err.message) {
+      if (err.message) {
         errorMessage = err.message;
+      } else if (err.response?.data?.detail) {
+        errorMessage = err.response.data.detail;
       }
       
       setError(errorMessage);

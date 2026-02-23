@@ -8,26 +8,27 @@ from sqlalchemy.orm import Session
 from typing import List, Dict
 from datetime import datetime
 from app.database import get_db
-from  app.models import Admin
+from app.models import Admin
 from app.schema import AdminCreate, AdminOut, AdminUpdate, AdminLogin, Token
-# ✅ CORRECT
 from app.auth_utils import (
     hash_password,
     verify_password,
     create_access_token,
     get_current_admin
 )
+
 router = APIRouter(prefix="/admin", tags=["Admin Management"])
 
 # ============================================
-# AUTHENTIFICATION ADMIN
+# AUTHENTIFICATION ADMIN - MODIFIÉ
 # ============================================
 
-@router.post("/login", response_model=Token)
+@router.post("/login")
 def admin_login(credentials: AdminLogin, db: Session = Depends(get_db)):
     """
     Connexion pour les administrateurs (super admin et sous-admins)
     Route séparée de la connexion utilisateurs
+    RETOURNE le module_assigne pour la redirection dynamique
     """
     
     # Chercher l'admin
@@ -49,7 +50,7 @@ def admin_login(credentials: AdminLogin, db: Session = Depends(get_db)):
     admin.derniere_connexion = datetime.now()
     db.commit()
     
-    # Créer le token JWT
+    # Créer le token JWT avec le module_assigne
     access_token = create_access_token(
         data={
             "sub": str(admin.id),
@@ -61,12 +62,24 @@ def admin_login(credentials: AdminLogin, db: Session = Depends(get_db)):
         }
     )
     
-    return Token(
-        access_token=access_token,
-        token_type="bearer",
-        user_type="admin",
-        user_id=admin.id
-    )
+    # ✅ RETOURNER LE MODULE ASSIGNÉ pour la redirection
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user_type": "admin",
+        "user_id": admin.id,
+        "admin": {  # ← AJOUT IMPORTANT
+            "id": admin.id,
+            "email": admin.email,
+            "nom": admin.nom,
+            "prenom": admin.prenom,
+            "niveau_admin": admin.niveau_admin,
+            "module_assigne": admin.module_assigne,  # ← CRUCIAL pour la redirection
+            "permissions": admin.permissions or [],
+            "pays_autorises": admin.pays_autorises,
+            "derniere_connexion": admin.derniere_connexion
+        }
+    }
 
 
 @router.get("/me", response_model=AdminOut)

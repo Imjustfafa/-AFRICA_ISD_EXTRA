@@ -14,139 +14,169 @@ import {
   Chip,
   List,
   ListItem,
-  ListItemText
+  ListItemText,
+  Avatar,
+  IconButton
 } from '@mui/material';
-import { Description, ExitToApp, Article, Visibility, Schedule } from '@mui/icons-material';
+import { 
+  Description, 
+  ExitToApp, 
+  Article, 
+  Visibility, 
+  Schedule, 
+  PostAdd, 
+  DownloadForOffline,
+  Share,
+  AutoGraph
+} from '@mui/icons-material';
 import authService from '../../../services/auth.service';
+
+const DEEP_NAVY = '#172243';
+const EXTRA_ORANGE = '#fb9c08';
 
 export default function RapportsDashboard({ userInfo }) {
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f5f5' }}>
-      <AppBar position="static" sx={{ bgcolor: '#5e35b1' }}>
-        <Toolbar>
-          <Description sx={{ mr: 2, fontSize: 32 }} />
-          <Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 'bold' }}>
-            Dashboard Rapports
-          </Typography>
-          <Chip label={userInfo?.nom || 'Admin'} color="secondary" sx={{ mr: 2 }} />
-          <Button 
-            color="inherit" 
-            startIcon={<ExitToApp />} 
-            onClick={() => authService.logout()}
-            sx={{ bgcolor: 'rgba(255,255,255,0.1)', '&:hover': { bgcolor: 'rgba(255,255,255,0.2)' } }}
-          >
-            Déconnexion
-          </Button>
+    <Box sx={{ minHeight: '100vh', bgcolor: '#f4f5f7', pb: 6 }}>
+      {/* NAVBAR PRESTIGE */}
+      <AppBar position="sticky" sx={{ bgcolor: DEEP_NAVY, color: '#fff' }}>
+        <Toolbar sx={{ justifyContent: 'space-between' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            <Description sx={{ mr: 2, fontSize: 32, color: EXTRA_ORANGE }} />
+            <Typography variant="h5" sx={{ fontWeight: 900, letterSpacing: -0.5 }}>
+              EXTRA <span style={{ color: EXTRA_ORANGE }}>REPORTS</span>
+            </Typography>
+          </Box>
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Button 
+              variant="contained" 
+              startIcon={<PostAdd />}
+              sx={{ bgcolor: EXTRA_ORANGE, color: DEEP_NAVY, fontWeight: 'bold', '&:hover': { bgcolor: '#e58e06' } }}
+            >
+              Nouveau Rapport
+            </Button>
+            <IconButton onClick={() => authService.logout()} sx={{ color: '#fff' }}>
+              <ExitToApp />
+            </IconButton>
+          </Box>
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="xl" sx={{ mt: 4, pb: 4 }}>
-        <Paper elevation={3} sx={{ p: 4, mb: 4, background: 'linear-gradient(135deg, #5e35b1 0%, #4527a0 100%)', color: 'white' }}>
-          <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
-            📄 Module Rapports & Veilles
-          </Typography>
-          <Typography variant="body1">
-            Bienvenue {userInfo?.nom} {userInfo?.prenom} - Créez et publiez vos rapports
-          </Typography>
+      <Container maxWidth="xl" sx={{ mt: 5 }}>
+        {/* HEADER DYNAMIQUE */}
+        <Paper elevation={0} sx={{ 
+          p: 5, mb: 5, borderRadius: 4, 
+          background: `linear-gradient(135deg, ${DEEP_NAVY} 0%, #2a3a6d 100%)`, 
+          color: 'white',
+          position: 'relative'
+        }}>
+          <Grid container alignItems="center">
+            <Grid item xs={12} md={7}>
+              <Typography variant="h3" sx={{ fontWeight: 900, mb: 1 }}>
+                Centre de <span style={{ color: EXTRA_ORANGE }}>Veille</span>
+              </Typography>
+              <Typography variant="h6" sx={{ opacity: 0.8, fontWeight: 300 }}>
+                Gérez la diffusion de l'intelligence économique. {userInfo?.prenom}, 12 rapports attendent votre validation.
+              </Typography>
+            </Grid>
+          </Grid>
+          <AutoGraph sx={{ position: 'absolute', right: 40, bottom: -10, fontSize: 180, color: 'rgba(251, 156, 8, 0.07)' }} />
         </Paper>
 
-        <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid item xs={12} sm={6} md={3}>
-            <Card sx={{ background: 'linear-gradient(135deg, #4CAF50 0%, #388E3C 100%)', color: 'white', transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-5px)' } }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Article sx={{ fontSize: 40 }} />
-                  <Typography variant="h3" sx={{ fontWeight: 'bold' }}>156</Typography>
-                </Box>
-                <Typography variant="h6" sx={{ mt: 2 }}>Rapports publiés</Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Card sx={{ background: 'linear-gradient(135deg, #FF9800 0%, #F57C00 100%)', color: 'white', transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-5px)' } }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Schedule sx={{ fontSize: 40 }} />
-                  <Typography variant="h3" sx={{ fontWeight: 'bold' }}>12</Typography>
-                </Box>
-                <Typography variant="h6" sx={{ mt: 2 }}>En rédaction</Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Card sx={{ background: 'linear-gradient(135deg, #2196F3 0%, #1976D2 100%)', color: 'white', transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-5px)' } }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Visibility sx={{ fontSize: 40 }} />
-                  <Typography variant="h3" sx={{ fontWeight: 'bold' }}>45K</Typography>
-                </Box>
-                <Typography variant="h6" sx={{ mt: 2 }}>Vues totales</Typography>
-              </CardContent>
-            </Card>
-          </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <Card sx={{ background: 'linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%)', color: 'white', transition: 'transform 0.2s', '&:hover': { transform: 'translateY(-5px)' } }}>
-              <CardContent>
-                <Typography variant="h3" sx={{ fontWeight: 'bold' }}>23</Typography>
-                <Typography variant="h6" sx={{ mt: 2 }}>Veilles actives</Typography>
-              </CardContent>
-            </Card>
-          </Grid>
+        {/* INDICATEURS DE DIFFUSION */}
+        <Grid container spacing={3} sx={{ mb: 5 }}>
+          {[
+            { label: 'Rapports Publiés', val: '156', icon: <Article />, color: '#4CAF50' },
+            { label: 'Brouillons', val: '12', icon: <Schedule />, color: EXTRA_ORANGE },
+            { label: 'Lectures Totales', val: '45.2K', icon: <Visibility />, color: '#2196F3' },
+            { label: 'Veilles Actives', val: '23', icon: <AutoGraph />, color: '#9C27B0' }
+          ].map((stat, i) => (
+            <Grid item xs={12} sm={6} md={3} key={i}>
+              <Card sx={{ 
+                borderRadius: 4, 
+                boxShadow: '0 4px 15px rgba(0,0,0,0.04)',
+                border: '1px solid #e0e4e8'
+              }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                    <Avatar sx={{ bgcolor: `${stat.color}10`, color: stat.color }}>{stat.icon}</Avatar>
+                    <Typography variant="h3" sx={{ fontWeight: 900, color: DEEP_NAVY }}>{stat.val}</Typography>
+                  </Box>
+                  <Typography variant="subtitle2" sx={{ color: 'text.secondary', fontWeight: 'bold', textTransform: 'uppercase' }}>{stat.label}</Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
         </Grid>
 
-        <Grid container spacing={3}>
+        <Grid container spacing={4}>
+          {/* DERNIÈRES PUBLICATIONS - STYLE MAGAZINE */}
           <Grid item xs={12} md={8}>
-            <Paper sx={{ p: 3 }}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', color: '#5e35b1' }}>
-                Rapports récents
+            <Paper sx={{ p: 4, borderRadius: 4 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 4, color: DEEP_NAVY }}>
+                DOCUMENTS <span style={{ color: EXTRA_ORANGE }}>RÉCENTS</span>
               </Typography>
-              <List>
+              <List disablePadding>
                 {[
-                  { title: 'Analyse économique Q1 2026 - Afrique de l\'Ouest', date: 'Il y a 2 jours', views: '2,341', status: 'Publié' },
-                  { title: 'Étude démographique Togo 2026', date: 'Il y a 5 jours', views: '1,876', status: 'Publié' },
-                  { title: 'Veille technologique - IA en Afrique', date: 'Il y a 1 semaine', views: '3,521', status: 'Publié' }
+                  { title: "Analyse économique Q1 2026 - Afrique de l'Ouest", date: '2 jours', views: '2.3k', cat: 'Économie' },
+                  { title: 'Étude démographique Togo 2026', date: '5 jours', views: '1.8k', cat: 'Démographie' },
+                  { title: 'Veille technologique - IA en Afrique', date: '1 sem.', views: '3.5k', cat: 'Tech' }
                 ].map((report, idx) => (
-                  <ListItem key={idx} sx={{ borderBottom: '1px solid #eee', py: 2 }}>
+                  <ListItem key={idx} sx={{ 
+                    px: 2, py: 3, mb: 2, borderRadius: 2, bgcolor: '#f8f9fa',
+                    '&:hover': { bgcolor: '#fff', boxShadow: '0 5px 15px rgba(0,0,0,0.05)' }
+                  }}>
                     <ListItemText
-                      primary={
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Typography variant="body1" sx={{ fontWeight: 'bold' }}>{report.title}</Typography>
-                          <Chip label={report.status} size="small" color="success" />
-                        </Box>
-                      }
+                      primary={<Typography sx={{ fontWeight: 800, color: DEEP_NAVY, mb: 0.5 }}>{report.title}</Typography>}
                       secondary={
-                        <Box sx={{ mt: 1 }}>
-                          <Typography variant="caption" color="text.secondary">
-                            {report.date} • {report.views} vues
+                        <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                          <Chip label={report.cat} size="small" sx={{ height: 20, fontSize: '0.65rem', fontWeight: 900, bgcolor: DEEP_NAVY, color: '#fff' }} />
+                          <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Schedule sx={{ fontSize: 14 }} /> {report.date}
+                          </Typography>
+                          <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Visibility sx={{ fontSize: 14 }} /> {report.views}
                           </Typography>
                         </Box>
                       }
                     />
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                      <IconButton size="small" sx={{ color: EXTRA_ORANGE }}><DownloadForOffline /></IconButton>
+                      <IconButton size="small"><Share /></IconButton>
+                    </Box>
                   </ListItem>
                 ))}
               </List>
             </Paper>
           </Grid>
+
+          {/* BARRE LATÉRALE - OUTILS */}
           <Grid item xs={12} md={4}>
-            <Paper sx={{ p: 3, mb: 3 }}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', color: '#5e35b1' }}>
-                Templates disponibles
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                {['Rapport économique', 'Étude démographique', 'Veille sectorielle', 'Analyse statistique'].map((template, idx) => (
-                  <Chip key={idx} label={template} variant="outlined" color="primary" />
+            <Paper sx={{ p: 4, borderRadius: 4, mb: 3, borderLeft: `5px solid ${EXTRA_ORANGE}` }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 3, color: DEEP_NAVY }}>MODÈLES DE STRUCTURE</Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {['Économie', 'Démographie', 'Santé', 'Finance', 'Tech'].map((t, i) => (
+                  <Chip 
+                    key={i} label={t} clickable 
+                    sx={{ fontWeight: 'bold', '&:hover': { bgcolor: EXTRA_ORANGE, color: DEEP_NAVY } }} 
+                  />
                 ))}
               </Box>
             </Paper>
-            <Paper sx={{ p: 3 }}>
-              <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', color: '#5e35b1' }}>
-                Veilles programmées
+
+            <Paper sx={{ 
+              p: 4, borderRadius: 4, bgcolor: DEEP_NAVY, color: '#fff',
+              background: `linear-gradient(135deg, ${DEEP_NAVY} 0%, #1c2d5a 100%)`
+            }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, mb: 2 }}>VEILLES AUTOMATIQUES</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.7, mb: 3 }}>
+                23 flux RSS et sources API sont actuellement scannés pour vos rapports.
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                23 veilles économiques actives
-              </Typography>
-              <Button variant="contained" fullWidth sx={{ bgcolor: '#5e35b1' }}>
-                Gérer les veilles
+              <Button 
+                fullWidth variant="outlined" 
+                sx={{ color: EXTRA_ORANGE, borderColor: EXTRA_ORANGE, fontWeight: 'bold' }}
+              >
+                Configurer les sources
               </Button>
             </Paper>
           </Grid>

@@ -40,3 +40,5 @@ try:
 except Exception as e:
     print(f"❌ ERREUR: {e}")
     print("⚠️  Vérifiez votre mot de passe PostgreSQL et que le serveur est démarré")
+    
+    
